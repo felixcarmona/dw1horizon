@@ -132,7 +132,7 @@ def expedition():
             say("Back from the deep! Here is what the sea gave me.")
             sea_find()
     else:
-        say("Drimogemon digs, I dive! A sea expedition: 2000 bits, back tomorrow with whatever the sea gives.")
+        say("Drimogemon digs, I dive! A sea expedition: 2000 bits, back tomorrow with what I find.")
         if ask(yes="Send him, 2000 bits", no="Not now"):
             if bits < 2000:
                 say("Diving gear isn't free. 2000 bits, please.")

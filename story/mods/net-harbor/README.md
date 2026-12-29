@@ -157,6 +157,27 @@ Digieel medium). Quick care lists the six sea fish after the ordinary food (patc
 main executable +8 B), so its cursor does not start on a Digituna kept for the Grotto or Octomon. After the party Whamon in File City offers Net Harbor and the Dock offers Whamon home. Four chests (Shipyard,
 Breakwater, Cave mouth, Gallery) and seven ground pickups (save IDs 502-508 in `content/ground-items.json`).
 
+Recruits whose City building may not exist yet. A recruit joins File City whatever the City looks like (no join is gated);
+what he says depends on whether his place is there. Crabmon's place is the Arena lobby (223), whose door exists only in the
+File City variants where Greymon is recruited (`recruited(Species.Greymon)`); Divermon's is the Treasure Hunt (209), whose step
+in script 162 warps only when Drimogemon is recruited; Octomon's is the Restaurant (214/215), whose door exists once Meramon,
+Tyrannomon, Garurumon or Frigimon is recruited. Without the building each says two lines of "I'll wait" instead of
+naming it. The rooms are reachable later (their NPCs have no condition on the building). Whamon is a base recruit and
+Submarimon only a Reef taxi, so neither has a place to check.
+
+A meal at the Tavern. While Octomon is there (before he joins File City) every talk to him ends with `soup()` in
+`src/tavern.py`: a plain yes/no offer of one bowl for the partner, 400 bits. It is the cheapest dish of the original
+Restaurant (script 217: 400 bits; energy +35, tiredness -5, happiness +2, weight +2), without that dish's stat gain; the bits
+are checked first, a partner that is full and not hungry refuses with a line, and no state or C is added. After he
+joins the Tavern behaves as before. `tools/economy_audit.py` still ends "no unlimited gain".
+
+Syakomon's shop opens with the engine's own greeting for his species (the keeper line is picked in C from the
+`SHOPKEEP_DIGIMON_TYPES` table, not by the script), so it cannot be changed from the script.
+
+Text wrap: a line that pages into several boxes must not end in a box of one short row (three words or fewer, six
+characters in Chinese and Japanese) in either font; reword so it fits fewer boxes or has a real tail. Every bank was
+swept for this with the project's own wrapper (`BE.wrap`) in both fonts.
+
 After the gang and after the party (text and existing models only, no new state): Otamamon carries boxes by the
 fish-hall tables in the Plaza (a fifth NPC, from `GANG` on); Syakomon sells nothing until the party, then opens the
 game's shop (Meat, Small and Medium Recovery, MP Floppy, Bandage, Portable Potty); Gomamon, ShellNumemon and the two

@@ -133,8 +133,8 @@ def crabmon_clue():
 @crabmon.on_talk(when=trigger(GANG) and not trigger(CRAB_ASKED), scene=True)
 def crabmon_asks():
     say("Zero. Zero cut nets today. I don't know what to do with my claws.")
-    say("We used to write down everyone's biggest fish. See the board? Nobody has touched it in years.")
-    say("You have a rod. Put a Digisardine on the hook, catch a Digimackerel and show it to me.")
+    say("We used to record everyone's biggest fish. Nobody has touched the board in years.")
+    say("You have a rod. Hook a Digisardine, catch a Digimackerel and show it to me.")
     trigger(CRAB_ASKED).set()
 
 
@@ -145,7 +145,7 @@ def crabmon_waits():
     if pick == Item.Digimackerel:
         take_picked()
         crab_record_joke()
-        say("Counting, that's what this is. Does your city have an Arena? And nobody keeps score? Savages!")
+        say("Counting, that's what this is. An Arena in your city, and nobody keeps score? Savages!")
         # the Arena door exists in File City only once Greymon is recruited; the board is there whenever it opens
         if recruited(Species.Greymon):
             say("I'm putting the board up in your Arena's lobby, by the trophies. Everyone will see it!")

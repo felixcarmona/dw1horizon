@@ -131,7 +131,7 @@ def shell_talk():
 def diver_joins():
     say("The Sardine! ...It's cleaner than when it floated.")
     say("When she sank I went down after her and stayed a while. There's everything down there.")
-    say("As a fisher I'm so-so. As a diver I'm good. I'm going to your city: nobody there goes to the bottom.")
+    say("As a fisher I'm so-so. As a diver I'm good. I'm off to your city. Nobody there dives.")
     # the Treasure Hunt's door works only once Drimogemon is recruited; Divermon is there whenever it does
     if recruited(Species.Drimogemon):
         say("At the Treasure Hunt. Drimogemon digs; I dive.")
@@ -152,7 +152,7 @@ def diver_talk():
     if trigger(LOW_TIDE):
         say("The water's down! My plate must be somewhere among the pools. Look for it, would you?")
     else:
-        say("My boat is here, broken in two. She was called the Sardine. She had a brass plate on the bow.")
+        say("My boat is here, broken in two. The Sardine. She had a brass plate on the bow.")
         if trigger(GANG):
             say("With the tide in you can't see a thing among the pools. Wait for the bell.")
         else:

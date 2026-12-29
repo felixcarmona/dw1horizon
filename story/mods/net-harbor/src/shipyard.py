@@ -35,7 +35,7 @@ def gang_beaten():
     gesomon.say("All thirty-three! ...Or thirty-four. I lose count.")
     gesomon.say("But not the boats. Have you seen me? How would I sink a boat?")
     gesomon.say("It's the reef. It grinds its teeth. Listen! When the bell rings, the water goes down.")
-    gesomon.say("At the end of the reef a passage opens. We don't go past the rocks. You go, you're so brave.")
+    gesomon.say("A passage opens at the reef's end. We don't go past the rocks. You go. So brave.")
     camera.on(tamer, speed=20)
     camera.arrived()
     trigger(GANG).set()

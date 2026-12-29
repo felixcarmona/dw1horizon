@@ -148,7 +148,7 @@ def octomon_party():
 def octomon_asks():
     say("Know how many eat here? Nine. Always the same nine. And they all like the same thing.")
     say("The Captain says lots of folk live in your city. And they eat meat every day. Only meat!")
-    say("Bring me one of each: sardine, mackerel and tuna. If a dish worth the trip comes of it, I'm going.")
+    say("Bring me one of each: sardine, mackerel and tuna. If the dish is worth it, I'm going.")
     say("Tuna won't bite just anything. Use a mackerel.")
     trigger(OCTO_ASKED).set()
     soup()
@@ -220,6 +220,6 @@ def hookmon_fatty():
 
 @hookmon.on_talk(scene=True)
 def hookmon_night():
-    say("See that gap in the wall? That's where Fatty hung. My anchor. The best anchor on this sea.")
-    say("I dropped her one stormy night and she never came up. I pulled, and something stronger pulled back.")
+    say("See that gap in the wall? Fatty hung there. My anchor. The best on this sea.")
+    say("I dropped her one stormy night. She never came up. I pulled. Something pulled back.")
     say("That's how I know there's a monster. Nobody out-pulls me.")
