@@ -730,6 +730,11 @@
       "original_sha256": "5153f64b5f41797ec09fcba3ce3bfaf31d0f70b73f01656bac2bd47635db0861",
       "authored_sha256": "88e604fc88e75ab4aa852cdfa0db5f03d29147cd50d629baa1b5e1775a3ca8a4",
       "reason": "Back Dimension pad 51: a portal without a destination (the summit's 0 and 4) leaves by the fortress route, as the game's own draw reads 0, instead of freezing the tamer"
+    },
+    "zones/residential-area/s028-27/script.py": {
+      "original_sha256": "b34b7cf3720fbe7089ea7e1cf79e62e83c5706497d71e5b8aae139f2aa21f600",
+      "authored_sha256": "a502a9c9f33c873d2527378a700af68bbddf874c6d5acf39797929d3c4e865d6",
+      "reason": "The Residential Area Drimogemon keeps his heat scene and fight when Ogremon already joined the city; the sign line only once he is calmed"
     }
   }
 }
