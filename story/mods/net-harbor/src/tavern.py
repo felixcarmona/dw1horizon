@@ -8,7 +8,9 @@ tavern = new_screen(302, map="build/net-harbor-maps/screens/TAVN01.MAP")
 
 octomon = tavern.npc(Species.Octomon, at=(0, -100), still=True, hp=3000, mp=1000, offense=300, defense=300, speed=300, brain=100, bits=0, range=0,
                      when=not trigger(OCTO_JOINED))
-hookmon = tavern.npc(Species.Hookmon, at=(110, -500), still=True, hp=3000, mp=1000, offense=300, defense=300, speed=300, brain=100, bits=0, range=0,
+# Hookmon sits by the right-hand table, off the only way between the door and Octomon: standing in that passage he left a
+# Tamer with a big partner no way back after talking to Octomon (the partner filled the one gap beside him)
+hookmon = tavern.npc(Species.Hookmon, at=(800, -650), still=True, hp=3000, mp=1000, offense=300, defense=300, speed=300, brain=100, bits=0, range=0,
                      when=trigger(ANCHOR) and not trigger(PEACE) or clock.hour >= 20 or clock.hour < 5)
 gesomon = tavern.npc(Species.Gesomon, at=(0, -100), still=True, hp=3000, mp=1000, offense=300, defense=300, speed=300, brain=100, bits=0, range=0,
                      when=trigger(OCTO_JOINED))
