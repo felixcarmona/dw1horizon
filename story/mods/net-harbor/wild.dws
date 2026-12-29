@@ -8,14 +8,16 @@
 
 // Each wild screen has a script of its own: the shared one (Native Forest's, which the maphead names) spawns a ground item, which a
 // screen of this port must not have. `empty` keeps only stubs, and touching a wild (its section 5 + slot) starts the plain battle.
+// The wild first turns to the Tamer: that op pauses the game (scriptPauseGame), and only a section that paused the game starts
+// the clock again when it ends (decomp/src/main/script_interp.c). A bare battle() left the clock stopped after the fight.
 
 // 307 Breakwater: two Ebidramon, the harbour's entry wilds: one on the platform west of the way up from the south entrance, one on
 // the run north, west of the path to the Reef
 script new for screen 307 empty {
     npc wild0 = 5;
     npc wild1 = 6;
-    on talk(wild0) { battle(); }
-    on talk(wild1) { battle(); }
+    on talk(wild0) { face(wild0, tamer); battle(); }
+    on talk(wild1) { face(wild1, tamer); battle(); }
     // the chest on the lookout (Net Harbor's trigger 0x9060, src/state.py CHEST_BREAKWATER) and a mushroom now and then
     on enter {
         music(1);
@@ -31,8 +33,8 @@ place(species("Ebidramon"), screen: 307, slot: 1, at: (-300, 1500), hp: 3800, of
 script new for screen 305 empty {
     npc wild0 = 5;
     npc wild1 = 6;
-    on talk(wild0) { battle(); }
-    on talk(wild1) { battle(); }
+    on talk(wild0) { face(wild0, tamer); battle(); }
+    on talk(wild1) { face(wild1, tamer); battle(); }
     on enter { music(26); spawn_chest(item("SupRestore"), 850, 0, -650, 0, 0x9061); }     // CHEST_COVE
 }
 place(species("Scorpiomon"), screen: 305, slot: 0, at: (-1950, 100), hp: 4000, off: 680, def: 420, speed: 250, bits: 1800, range: 600, still: true, map: "build/net-harbor-maps/screens/COVE01.MAP");
@@ -43,9 +45,9 @@ script new for screen 308 empty {
     npc wild0 = 5;
     npc wild1 = 6;
     npc wild2 = 7;
-    on talk(wild0) { battle(); }
-    on talk(wild1) { battle(); }
-    on talk(wild2) { battle(); }
+    on talk(wild0) { face(wild0, tamer); battle(); }
+    on talk(wild1) { face(wild1, tamer); battle(); }
+    on talk(wild2) { face(wild2, tamer); battle(); }
     on enter { music(26); spawn_chest(item("Restore"), -2250, 0, -1050, 0, 0x9062); }       // CHEST_GALLERY
     // before the way to the Grotto, once (TREMOR)
     on step(0) {
