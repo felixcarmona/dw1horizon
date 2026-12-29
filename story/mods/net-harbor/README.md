@@ -166,34 +166,34 @@ is gone after dawn and is heavy with fish after the party.
 Music: the exteriors play Coela Point's track (1), the Tavern and Shipyard Factorial Town's (22), the caves Secret Beach
 Cave's (26).
 
-Heap (`story-heap` of the full-language build below, limit 196688 B; the screens marked measured are read from actual
+Heap (`story-heap` of the full-language build below, limit 196352 B; the screens marked measured are read from actual
 archive bytes, the others are estimates from the worst cast that can stand together):
 
 | screen | worst cast | margin B |
 |---|---|---|
-| 215 Restaurant (measured) | Garurumon, Giromon, Octomon | 3608 |
-| 223 Arena lobby, after the game (measured) | Airdramon, Greymon, VirusGreymon, Crabmon, Hagurumon (#465) | 11632 |
-| 302 Tavern | Gesomon, Hookmon | 13304 |
-| 209 Treasure Hunt (measured) | Gabumon, Drimogemon, Divermon | 18256 |
-| 303 Shipyard | Gizamon, Gesomon | 19640 |
-| 308 Gallery | Scorpiomon, MarineDevimon | 21224 |
-| 301 Plaza | Otamamon, Gomamon, Syakomon | 21496 |
-| 305 Cave mouth | Scorpiomon, MarineDevimon | 28216 |
-| 306 Deep Grotto | MetalSeadramon, Hookmon | 28392 |
-| 304 Reef | ShellNumemon, Divermon | 34592 |
-| 300 Dock | Crabmon, Hookmon | 35488 |
-| 214 Restaurant (measured) | Garurumon, Octomon | 36536 |
-| 5 Coela Point (measured) | Coelamon, Hookmon | 49816 |
-| 168 File City (measured) | Yuramon, Tanemon, Whamon, Kokatorimon | 69160 |
-| 307 Breakwater | Ebidramon | 99936 |
+| 215 Restaurant (measured) | Garurumon, Giromon, Octomon | 3272 |
+| 223 Arena lobby, after the game (measured) | Airdramon, Greymon, VirusGreymon, Crabmon, Hagurumon (#465) | 11296 |
+| 302 Tavern | Gesomon, Hookmon | 12968 |
+| 209 Treasure Hunt (measured) | Gabumon, Drimogemon, Divermon | 17920 |
+| 303 Shipyard | Gizamon, Gesomon | 19304 |
+| 308 Gallery | Scorpiomon, MarineDevimon | 20888 |
+| 301 Plaza | Otamamon, Gomamon, Syakomon | 21160 |
+| 305 Cave mouth | Scorpiomon, MarineDevimon | 27880 |
+| 306 Deep Grotto | MetalSeadramon, Hookmon | 28056 |
+| 304 Reef | ShellNumemon, Divermon | 34256 |
+| 300 Dock | Crabmon, Hookmon | 35152 |
+| 214 Restaurant (measured) | Garurumon, Octomon | 36200 |
+| 5 Coela Point (measured) | Coelamon, Hookmon | 49480 |
+| 168 File City (measured) | Tanemon, Whamon, Mummymon | 54568 |
+| 307 Breakwater | Ebidramon | 99600 |
 
 223 and 209 are measured (`story-heap`, actual archive bytes) and have one setup at every hour; their scripts load no
 model. A cup started from the lobby runs on screen 223 but frees the lobby's Digimon first (`removeMapEntities`), so
 Crabmon is never loaded with the cup's models.
 
 With all eleven languages (`python3 -m tools.dev build --net-harbor --lang en,es,pt-br,fr,de,it,ja,ca,zh-hans,id,zh-hant`)
-the limit is 196688 B (the table above; an English-only build has 816 B more on every screen). Screen 115, not the arc's,
-keeps 928. That build links with the overlay asserts as they are (FISH 0xc7d8 B, 40 B
+the limit is 196352 B (the table above; an English-only build has 816 B more on every screen). Screen 115, not the arc's,
+keeps 592. That build links with the overlay asserts as they are (FISH 0xc7d8 B, 40 B
 short of MURD's place in whole sectors; MENU 0xe7d4 B, 44 B short of ENDI's first sector). The arc's lines and item 150
 exist in all ten other languages, and the Chinese audit (`python3 -m tools.chinese audit`, without `--draft`) passes
 for both Chinese variants; the full-language disc was booted and the Dock talk checked in Spanish, Japanese and
