@@ -15,6 +15,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import shutil
 import struct
@@ -442,6 +443,11 @@ def kept(e):
                 discipline=e.peek('PARTNER_PARA+0x24', 'h'), difficulty=e.peek('MOD_OPT_DIFFICULTY', 'i'))
 
 
+def heap_log(e, out, name):
+    if os.environ.get('ONLINE_HEAPLOG'):
+        (out / f'heap-{name}.txt').write_text(e.lua('return table.concat(MLOG, "\\n")') + '\n')
+
+
 def client(a, out, name, match):
     c = CLIENTS[name]
     out = out / name
@@ -456,6 +462,10 @@ def client(a, out, name, match):
     try:
         e.start(str(card_fixture(out, 168, [0, 0, 0], a.species, False, c['quick'], c['language'])))
         assert e.continue_game() == 0, 'Continue failed'
+        if os.environ.get('ONLINE_HEAPLOG'):  # opt-in: every malloc3 and, for big ones, the free list (tools/dev/playtest/heaplog.lua)
+            hs = elf_symbols(e.exe + '.elf')
+            e.lua(f'HL_MALLOC3, HL_FREEP = {hs["malloc3"][0]}, {hs["_freep"][0]}')
+            print('HEAPLOG', e.lua(f'return dofile("{ROOT / "tools/dev/playtest/heaplog.lua"}")'), flush=True)
         assert e.in_control()
         e.gs('set', 'gametime_running=0', 'hour=10', 'minute=0',
              'partner.para.condition=0', 'partner.para.age=1', 'partner.para.evoTimer=0',
@@ -510,6 +520,7 @@ def client(a, out, name, match):
                 # 14 ran into the night): the clock is held again, the partner woken (B keeps its sick bit) and the
                 # tamer put back in front of slot 0, nearer each time (B's 260 can leave it behind a wall: screens 11 and 24)
                 if len(row.get('rewalks', [])) >= 6:  # no fight comes on this screen (24: the tamer stands next to it)
+                    heap_log(e, out, name)
                     raise RuntimeError(f"no encounter after {len(row['rewalks'])} re-walks: {row['rewalks'][-1]}")
                 hold_clock(e, condition=c['condition'])
                 e.run('pause')
@@ -528,6 +539,7 @@ def client(a, out, name, match):
                 if getattr(a, 'ram0', False):  # the referee's start state for this arena (wasm_triage/online_image.mjs)
                     (out / 'ram0.bin').write_bytes(e.ram())
                 e.lua('OH.hold=false')
+                heap_log(e, out, name)
             if getattr(a, 'stop_at', None) and st['hashes'] >= a.stop_at + 1 and 'ram_at' not in row:
                 # the host sent no tick past stop_at: the whole RAM after that tick (the referee's diff, memdiff)
                 e.wait(.5)
@@ -546,6 +558,7 @@ def client(a, out, name, match):
                     e.press('CONFIRM', 8)  # the encounter's dialogue before the fight
                 except AssertionError as x:  # the emulator stopped (its debugger breaks on a CPU exception)
                     regs = e.lua('local r=PCSX.getRegisters(); return string.format("pc %08x ra %08x", r.pc, r.GPR.n.ra)')
+                    heap_log(e, out, name)
                     raise RuntimeError(f'the game stopped before the fight ({regs}): {x}') from x
             elif c['press'] and 5 < st['hashes'] < a.limit - 20:
                 e.press(c['press'][presses % len(c['press'])], 6)
