@@ -1103,5 +1103,20 @@
   "mummymon.rumour.who": "Hehe... nobody by the clinic bench by day, nobody on the square's lawn at night: someone in long wraps is gone.",
   "mummymon.rumour.where": "They say he waits in the hall of the big house past the graves.",
   "record.mummymon": "Where the graves are round, a night lawn holds someone coming apart. Bring cloth."
- }
+ },
+ "tortomon.lake.1a": "…ん？ ああ。どこかへ行くところだった。",
+ "tortomon.lake.1b": "あっちだ。いつかは着く。",
+ "tortomon.lake.2a": "またあなたか。ほら、進んでるでしょ。",
+ "tortomon.lake.2b": "待たなくていいよ。",
+ "tortomon.lake.3a": "もうすぐだ。",
+ "tortomon.lake.3b": "あなたの街は遠い？ ぼくは遅いんだ。",
+ "tortomon.lake.come": "いっしょに行こう",
+ "tortomon.lake.never": "やめておく",
+ "tortomon.lake.go": "先に行ってて。あとで追いつく。",
+ "tortomon.lake.today": "まだここにいる。明日また聞いて。",
+ "tortomon.sq.first": "着いた。しばらく動かないよ。",
+ "tortomon.sq.pond": "いけはしめっていて静かだ。これが目当てだった。",
+ "tortomon.sq.walk": "あの道は何日もかかった。もう一度は頼まないで。",
+ "tortomon.sq.still": "動かないよ。街のほうから来ればいい。",
+ "record.tortomon": "大きくておだやかな湖のほとりを、おもいこうらの子がゆっくり歩いていく。どこへ行くのかきいてみて。"
 }

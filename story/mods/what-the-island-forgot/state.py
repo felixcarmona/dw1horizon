@@ -136,7 +136,17 @@ NEO_THANKS = 238
 # 0x9042: Jijimon's Elecmon news (names.dws, jijimon_news_told.elecmon), live.
 # 0x9043: Mummymon's first talk at the cemetery (MUMMYMON_MET, arcs/challenges/bakemon.py).
 MUMMYMON_MET = 0x9043
-# Next free: 0x9041 (up to 0x908F; 0x9020-0x9040 retired, see above).
+# 0x9044-0x9047: Tortomon's walk from Dragon Eye Lake to the city (arcs/residents/tortomon-lake.py): the first talk is done, the second is,
+# he agreed to come along, he reached the city (the roster row), his first talk there is said. The day of his last talk (then of his agreement) is the saved wide register
+# w5, a game day + 1 (0 = never), counted down and put back with pstats 84-86 (no yield inside the loops): the days between are taken modulo 30, the year does
+# not count (as the daily gifts' day). A new game plus clears it, as the bits.
+TORTOMON_TALK1 = 0x9044
+TORTOMON_TALK2 = 0x9045
+TORTOMON_AGREED = 0x9046
+TORTOMON_ARRIVED = 0x9047
+TORTOMON_SPOKE = 0x9048      # his first talk in the city is said
+# Next free: 0x9049-0x904F, then 0x9060 up to 0x908F (0x9050-0x905F are the 16 bits of w5, Tortomon's day: not for bits;
+# 0x9020-0x9040 retired, see above).
 
 # Resident challenges (postgame, content/tables/resident-challenges.json): two pools, each with its own challenger var
 # (its row + 1, 0 = nobody) and tried flag: `challenger` for the original game's residents, `new_challenger` for Horizon's

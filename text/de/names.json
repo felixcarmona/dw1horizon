@@ -1820,5 +1820,6 @@
  "main.QOL_STR_REST_HOURS": " Stunden",
  "main.QOL_STR_REST_AND": " und ",
  "shop.STR_REST_HOUR": "Aufwachen um",
- "shop.STR_REST_DAYS": "Tage Ruhe"
+ "shop.STR_REST_DAYS": "Tage Ruhe",
+ "species.261.role": "Ruht am Teich"
 }

@@ -1104,5 +1104,20 @@
   "mummymon.rumour.who": "Hehe... nobody by the clinic bench by day, nobody on the square's lawn at night: someone in long wraps is gone.",
   "mummymon.rumour.where": "They say he waits in the hall of the big house past the graves.",
   "record.mummymon": "Where the graves are round, a night lawn holds someone coming apart. Bring cloth."
- }
+ },
+ "tortomon.lake.1a": "...Hm? Ah. Anava cap a algun lloc.",
+ "tortomon.lake.1b": "Per allà. Hi arribaré.",
+ "tortomon.lake.2a": "Tu un altre cop. Veus? Avenço.",
+ "tortomon.lake.2b": "No m'esperis.",
+ "tortomon.lake.3a": "Ja gairebé hi sóc.",
+ "tortomon.lake.3b": "La teva ciutat és lluny? Sóc lent.",
+ "tortomon.lake.come": "Vine amb mi",
+ "tortomon.lake.never": "Deixa-ho",
+ "tortomon.lake.go": "Endavant. Ja t'atraparé.",
+ "tortomon.lake.today": "Encara sóc aquí. Pregunta-m'ho demà.",
+ "tortomon.sq.first": "Hi he arribat. No em moc en una bona estona.",
+ "tortomon.sq.pond": "L'estany és humit i tranquil. Just el que buscava.",
+ "tortomon.sq.walk": "Aquell camí va durar dies. Si us plau, no em demanis repetir-lo.",
+ "tortomon.sq.still": "No em moc. Que la ciutat vingui a mi.",
+ "record.tortomon": "Vora un llac gran i tranquil, algú amb una closca pesada se'n va arrossegant-se. Pregunta-li on."
 }

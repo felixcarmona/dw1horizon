@@ -1820,5 +1820,6 @@
  "main.QOL_STR_REST_HOURS": " heures",
  "main.QOL_STR_REST_AND": " et ",
  "shop.STR_REST_HOUR": "Réveil à",
- "shop.STR_REST_DAYS": "Jours de repos"
+ "shop.STR_REST_DAYS": "Jours de repos",
+ "species.261.role": "Se repose près de l'étang"
 }
