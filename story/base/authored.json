@@ -113,8 +113,8 @@
     },
     "zones/overdell-cemetery/s035-35/script.py": {
       "original_sha256": "18d6bcf36d33b55ad3f80597c296b9f878ccbb5ea39476bbba28ff8717f47703",
-      "authored_sha256": "1819af017360026f79935848b1ed888e5277dc135f49b58f6aeb333ad1274e57",
-      "reason": "Any partner may enter the Grey Lord's Mansion once Myotismon has joined; Daily ground finds: ordinary food and utility floor 8%, single-stat food 3%; preserve permanent reward exceptions and Amida companion odds; Bakemon partners (37 and NPC twin 157) understand the three recruitment questions and acceptance while other partners keep ghost speech; awaited tamer walks and runs go to the centre of their tile so the tamer always arrives"
+      "authored_sha256": "a7fb00d12c81e88d4dcc251f3e5bd0b95e0b15cb5e9a1f3806a5e6e5448aa687",
+      "reason": "Any partner may enter the Grey Lord's Mansion once Myotismon has joined or been freed (the news board may take him from the city again); Daily ground finds: ordinary food and utility floor 8%, single-stat food 3%; preserve permanent reward exceptions and Amida companion odds; Bakemon partners (37 and NPC twin 157) understand the three recruitment questions and acceptance while other partners keep ghost speech; awaited tamer walks and runs go to the centre of their tile so the tamer always arrives"
     },
     "zones/freezeland/s088-92/script.py": {
       "original_sha256": "435956d94c6ecd0930cd61024031dfcba951bbb54b2bb074829ef814068a8e62",
