@@ -136,7 +136,8 @@ NEO_THANKS = 238
 # 0x9042: Jijimon's Elecmon news (names.dws, jijimon_news_told.elecmon), live.
 # 0x9043: Mummymon's first talk at the cemetery (MUMMYMON_MET, arcs/challenges/bakemon.py).
 MUMMYMON_MET = 0x9043
-# Next free: 0x9041 (up to 0x908F; 0x9020-0x9040 retired, see above).
+# 0x9041 and 0x9044-0x906C: the Net Harbor mod's story bits (story/mods/net-harbor/src/state.py).
+# Next free: 0x906D (up to 0x908F; 0x9020-0x9040 retired, see above).
 
 # Resident challenges (postgame, content/tables/resident-challenges.json): two pools, each with its own challenger var
 # (its row + 1, 0 = nobody) and tried flag: `challenger` for the original game's residents, `new_challenger` for Horizon's

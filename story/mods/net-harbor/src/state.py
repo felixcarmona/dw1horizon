@@ -1,6 +1,6 @@
 # Net Harbor's saved state. The island mod's flags (717-788) are all taken but two, so the arc keeps its state in the story
 # bits the island mod leaves: the triggers 0x9041-0x908F (single bits of the saved wide registers w2-w8, see its state.py).
-# This mod takes 0x9041 and 0x9043-0x906B (0x9042 is Jijimon's Elecmon news, see the island mod's state.py). The stages are one bit each, set in order and never cleared:
+# This mod takes 0x9041 and 0x9044-0x906C (0x9042 is Jijimon's Elecmon news and 0x9043 Mummymon's first talk, see the island mod's state.py). The stages are one bit each, set in order and never cleared:
 #   not ARRIVED -> ARRIVED -> BAIT -> DAWN -> GANG -> JOINED (Crabmon has gone to File City);
 #   then LOW_TIDE -> PLATE -> REEF (Divermon) -> BOSS_WON -> ANCHOR -> PEACE (the party) -> OCTO_JOINED.
 from dw import *
@@ -8,8 +8,8 @@ from dw import *
 GAME_CLEARED = 50     # the game's TRIGGER_BEATEN_GAME_ONCE (the arc opens after it)
 
 ARRIVED = 0x9041       # Hookmon's boat taken once
-BAIT = 0x906B          # the sardine is in the big net (0x9042 is taken)
-DAWN = 0x9043          # slept (or baited at dawn): the thieves are at the net
+BAIT = 0x906B          # the sardine is in the big net (0x9042 and 0x9043 are taken)
+DAWN = 0x906C          # slept (or baited at dawn): the thieves are at the net
 GANG = 0x9044          # the gang beaten in the Shipyard
 JOINED = 0x9045        # Crabmon is in File City
 

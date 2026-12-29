@@ -109,7 +109,7 @@ of the 60 % aimed for; 3800 (3990), its HP set in battle on the 4000 disc, 13 / 
 
 ## First half of the story (prototype)
 
-Source: `src/*.py` (one script per file), text in `text/en.json`, state in `src/state.py` (story bits 0x9041 and 0x9043-0x906B, BAIT being 0x906B since 0x9042 is Jijimon's Elecmon news; the
+Source: `src/*.py` (one script per file), text in `text/en.json`, state in `src/state.py` (story bits 0x9041 and 0x9044-0x906C, BAIT being 0x906B and DAWN 0x906C since 0x9042 is Jijimon's Elecmon news and 0x9043 Mummymon's first talk; the
 island mod holds flags 717-786, so flags 787-788 stay free).
 
 Flow: after the game is cleared (trigger 50), Hookmon at Coela Point offers the boat to Net Harbor. On the Dock he sends you
