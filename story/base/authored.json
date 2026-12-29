@@ -720,6 +720,16 @@
       "original_sha256": "eebba60bad330c96789e2fd77f10f5ca808dbba60f12599342ea963c0150114c",
       "authored_sha256": "4cd266dfb957997e3bd158628fdaa10437a633f22204004c01f27414a26c39d4",
       "reason": "File City Bakemon gives one Torn Tatter on the first talk, and a Bakemon partner translates what he says"
+    },
+    "zones/back-dimension/s187-228/script.py": {
+      "original_sha256": "a4f852dca488a106aacf8dd973082add1ff76ea328da30b1433acc7f7b445961",
+      "authored_sha256": "a1b892ddd4e93a510461f0816eed2cb69e984f8566dd2de33d9cf89c124868ea",
+      "reason": "Back Dimension pad 52: the scripted walk and warp only run for a portal that has a destination (1-3), so with the summit's portal states (0 and 4) the pad is inert instead of freezing the tamer"
+    },
+    "zones/back-dimension/s185-226/script.py": {
+      "original_sha256": "5153f64b5f41797ec09fcba3ce3bfaf31d0f70b73f01656bac2bd47635db0861",
+      "authored_sha256": "88e604fc88e75ab4aa852cdfa0db5f03d29147cd50d629baa1b5e1775a3ca8a4",
+      "reason": "Back Dimension pad 51: a portal without a destination (the summit's 0 and 4) leaves by the fortress route, as the game's own draw reads 0, instead of freezing the tamer"
     }
   }
 }
