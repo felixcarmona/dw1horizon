@@ -132,7 +132,12 @@ def diver_joins():
     say("The Sardine! ...It's cleaner than when it floated.")
     say("When she sank I went down after her and stayed a while. There's everything down there.")
     say("As a fisher I'm so-so. As a diver I'm good. I'm going to your city: nobody there goes to the bottom.")
-    say("At the Treasure Hunt. Drimogemon digs; I dive.")
+    # the Treasure Hunt's door works only once Drimogemon is recruited; Divermon is there whenever it does
+    if recruited(Species.Drimogemon):
+        say("At the Treasure Hunt. Drimogemon digs; I dive.")
+    else:
+        say("No Treasure Hunt in your City yet? I'll wait.")
+        say("When somebody starts digging there, I dive.")
     trigger(REEF).set()
     send_to_city(line="Divermon joined File City!", species=Species.Divermon, prosperity=2)
     # Submarimon comes at once: Divermon's model goes out first (the heap holds ShellNumemon and one of the other two)

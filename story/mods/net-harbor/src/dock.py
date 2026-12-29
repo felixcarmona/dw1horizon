@@ -146,7 +146,12 @@ def crabmon_waits():
         take_picked()
         crab_record_joke()
         say("Counting, that's what this is. Does your city have an Arena? And nobody keeps score? Savages!")
-        say("I'm putting the board up in your Arena's lobby, by the trophies. Everyone will see it!")
+        # the Arena door exists in File City only once Greymon is recruited; the board is there whenever it opens
+        if recruited(Species.Greymon):
+            say("I'm putting the board up in your Arena's lobby, by the trophies. Everyone will see it!")
+        else:
+            say("Your City has no Arena yet? Then I'll wait.")
+            say("When it opens, my board goes up in the lobby.")
         trigger(JOINED).set()
         send_to_city(line="Crabmon joined File City!", species=Species.Crabmon, prosperity=2)
     elif pick is Picked.EMPTY or pick is Picked.CANCELLED:

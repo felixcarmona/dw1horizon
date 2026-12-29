@@ -164,6 +164,10 @@ def octomon_pot():
         say("That's settled. Gesomon, the Tavern is yours. Don't burn it down.")
         narrator.say(page("{color 7}Gesomon{color 1}, from the kitchen:", "Mine? MINE? ...And the nets?"))
         say("Those too.")
+        # the Restaurant's door is built in File City once Meramon, Tyrannomon, Garurumon or Frigimon is recruited
+        if not (recruited(Species.Meramon) or recruited(Species.Tyrannomon) or recruited(Species.Garurumon) or recruited(Species.Frigimon)):
+            say("No Restaurant in your City yet? I'll wait.")
+            say("When it opens, my pots go in.")
         trigger(OCTO_JOINED).set()
         send_to_city(line="Octomon joined File City!", species=Species.Octomon, prosperity=2)
 
