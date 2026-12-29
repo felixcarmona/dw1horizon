@@ -399,6 +399,11 @@ order; Omni Disk / Medium MP use 8% / 25%. The added probability comes from the 
 companion odds intact. These rolls still stop after Centarumon is recruited. New story screens keep
 their current mushroom odds, including Deluxe mushroom at 2%.
 
+Panon's ground-spot pass (2026-12-23): on screens 42, 37 and 38 the Deluxe mushroom spot is now Spiny green, on 34
+Prickly pear, on 13 Orange banana, each at 5%; Power ice replaces Sage fruit on 133 and Speed leaf replaces Power ice
+on 69 (5%). The single-stat food spots on 86, 138 and 119 (Sage fruit, Muscle yam, Calm berry) and Chain melon on
+74 are 5%, Gold acorn on 105 is 15%, Deluxe mushroom is 3% on screen 0 and 5% on 20. Screens 317 to 356 reuse screen 0's script, so they follow its 3% where they keep that spot.
+
 ## 6.2 The care and reward pass
 
 Changes taken from a tester's balance document. They are the rules of the game for everybody: there are no modes.

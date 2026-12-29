@@ -26,7 +26,7 @@ t9 = text.s101.sec9
 @land.on_enter
 def enter():    # section 254
     roll = random.roll(99)
-    if roll <= 3:
+    if roll <= 14:
         spawn_item(Item.GoldAcorn, at=(-1350, -1950))
 
 @land.on_use(1)

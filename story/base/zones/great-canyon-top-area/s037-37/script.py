@@ -32,8 +32,8 @@ def enter():    # section 254
     if roll <= 7:
         spawn_item(Item.Happymushrm, at=(-3850, 3950))
     roll = random.roll(99)
-    if roll <= 0:
-        spawn_item(Item.Deluxmushrm, at=(-350, 350))
+    if roll <= 4:
+        spawn_item(Item.SpinyGreen, at=(-350, 350))
     if not canyon_elevator_ridden:
         objects[2].hide()
         return

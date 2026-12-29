@@ -24,8 +24,8 @@ def enter():    # section 254
     if roll <= 7:
         spawn_item(Item.Happymushrm, at=(750, 50))
     roll = random.roll(99)
-    if roll <= 2:
-        spawn_item(Item.PowerIce, at=(-1750, -3850))
+    if roll <= 4:
+        spawn_item(Item.SpeedLeaf, at=(-1750, -3850))
 
 @shimaunimon0.on_talk
 def talk():    # section 5

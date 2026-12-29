@@ -33,7 +33,7 @@ def enter():    # section 254
     if roll <= 7:
         spawn_item(Item.SweetNut, at=(-350, -2350))
     roll = random.roll(99)
-    if roll <= 0:
+    if roll <= 4:
         spawn_item(Item.ChainMelon, at=(750, -3350))
 
 @psychemon0.on_talk

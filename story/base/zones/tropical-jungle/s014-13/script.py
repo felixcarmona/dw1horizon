@@ -27,8 +27,8 @@ def enter():    # section 254
     if roll <= 7:
         spawn_item(Item.Digimushrm, at=(1350, 1850))
     roll = random.roll(99)
-    if roll <= 1:
-        spawn_item(Item.Deluxmushrm, at=(350, -3150))
+    if roll <= 4:
+        spawn_item(Item.OrangeBana, at=(350, -3150))
 
 @yanmamon0.on_talk
 def talk():    # section 5

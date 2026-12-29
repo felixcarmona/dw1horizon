@@ -29,7 +29,7 @@ def enter():    # section 254
     if roll <= 39:
         spawn_item(Item.Digimushrm, at=(2850, 1850))
     roll = random.roll(99)
-    if roll <= 1:
+    if roll <= 2:
         spawn_item(Item.Deluxmushrm, at=(-1050, 650))
     roll = random.roll(99)
     if roll <= 9:
