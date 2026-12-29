@@ -1,0 +1,17 @@
+{
+ "collision": [],
+ "pieces": [
+  {
+   "name": "crate",
+   "png": "GALR01-crate.png",
+   "at": [
+    356,
+    403
+   ],
+   "depth": [
+    390,
+    462
+   ]
+  }
+ ]
+}

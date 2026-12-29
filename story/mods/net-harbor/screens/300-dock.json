@@ -1,0 +1,19 @@
+{
+  "id": 300,
+  "file": "DOCK01",
+  "tims8": 3,
+  "tims4": 0,
+  "sound_bank": 0,
+  "day_night": true,
+  "climate": "shore",
+  "weather_group": "drowned-shore",
+  "reads_digimon": true,
+  "doors": 0,
+  "toilet": 0,
+  "caption": "Net Harbor",
+  "concave": false,
+  "maphead": {
+    "like": 240,
+    "script": 1
+  }
+}

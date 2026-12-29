@@ -1,0 +1,44 @@
+From 20b9e4244d7ceb3559a94c96a746f24b25c280c0 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Mon, 28 Dec 2026 12:06:34 +0000
+Subject: [PATCH] Net Harbor: the Pier's own water test: a cast onto the quay
+ or just off it comes back to the rod as one onto the shore does on the lake's
+ screens, so every float that settles has fish in reach
+
+---
+ src/fish/fish.c | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/src/fish/fish.c b/src/fish/fish.c
+index a83d770b..cf2230ce 100644
+--- a/src/fish/fish.c
++++ b/src/fish/fish.c
+@@ -4757,6 +4757,16 @@ void FISH_unloadModel(TMDFileLoadingData *model)
+  * is inside that) and rows -270..-100 (about 835..2220 units north of the edge). */
+ DVECTOR FISH_PIER_POINTS[4] = { { -380, -270 }, { 380, -270 }, { 380, -100 }, { -380, -100 } };
+ 
++/* The Pier's fishing water is the rows above -70 (the picture's rows above 250, world z about 620; the quay's edge is row 340): a
++ * cast onto the quay, or into the strip of water just off it, comes back to the rod as one onto the shore does on the lake's
++ * screens. The pool's fish never come nearer than about row -90 (the points above are clamped to the screen when they spawn),
++ * so a float nearer the edge than this would wait for ever; from row -70 out every float has fish within their reach
++ * (600 units). A reeled fish is landed when it crosses that row. */
++static int32_t FISH_isPierWater(int32_t x, int32_t y)
++{
++	return y < -70;
++}
++
+ FishingSpot FISH_PIER_SPOTS[6] = { /* one per kind: its share of the pool */
+ 	{ 36, 0, 0, 0, 0x000000ff, FISH_PIER_POINTS, 4, 0, 0, 0 },
+ 	{ 22, 0, 0, 0, 0x00ff0000, FISH_PIER_POINTS, 4, 0, 0, 0 },
+@@ -4777,7 +4787,7 @@ FishingMapData FISH_PIER_MAP_DATA = {
+ 	0x270f,
+ 	FISH_PIER_SPOTS,
+ 	0x00000006,
+-	FISH_isFishableWater2, /* y < 6 is all water (the picture's rows above 134) */
++	FISH_isPierWater,
+ 	NULL,
+ 	0x012c,
+ 	0x0000,
+-- 
+2.55.0
+

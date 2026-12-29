@@ -88,6 +88,25 @@ class NpcStaging(unittest.TestCase):
              patch.object(m, 'staged', return_value=True), patch.object(m, 'TEMP_TIM', 0):
             self.assertEqual(m.path_cost([1, 2], [(1, 0)])['peak'], 230)
 
+    def test_talk_only_trim_counts_only_on_its_screen(self):
+        from derive.facts import npc_talk_only
+        source = 'const int16_t NPC_TALK_ONLY[] = {\n\t223, 284, /* a comment, 9 */\n\t209, 304,\n\t-1\n};'
+        self.assertEqual(npc_talk_only(source), [[223, 284], [209, 304]])
+        self.assertEqual(npc_talk_only(''), [])
+        # Slots 0 (16 B) and 34 (64 B) kept by the mask; talk-only on 223 drops 34 for a 16 B stub.
+        offsets = [140] + [0] * 33 + [156]          # table of 35 slots at offset 8, animations right after it
+        data = struct.pack('<II', 0, 8) + struct.pack('<35I', *offsets) + bytes(80)
+        m.TARGET_FACTS = {'npc_anim_keep': [[0, 34] for _ in range(300)], 'npc_talk_only': [[223, 284]]}
+        with patch.object(m, 'model_data', return_value=data), patch.object(m, 'mmd_size', return_value=len(data)), \
+             patch.dict(m.DIGI, {284: {'bone_count': 2}}), patch.object(m, 'staged', return_value=True):
+            npcanims.trimmed_size.cache_clear()
+            whole, talk = npcanims.trimmed_size(284), npcanims.trimmed_size(284, True)
+            self.assertLess(talk, whole)
+            self.assertEqual(m.model_block_resident(284, 223), m.blk(talk))
+            self.assertEqual(m.model_block_resident(284, 209), m.blk(whole))
+            self.assertEqual(m.model_block_resident(284), m.blk(whole))
+        npcanims.trimmed_size.cache_clear()
+
 
 if __name__ == '__main__':
     unittest.main()

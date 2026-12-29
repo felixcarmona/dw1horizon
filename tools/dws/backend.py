@@ -851,13 +851,15 @@ def script_heap_check(mh, script_ops, report):
         if os.environ.get('DW_MODEL_ARCHIVE'): raise BackendError(f'target script heap check failed: {e}', None) from e
         report.append(f'note: membudget unavailable ({e}); the scripts\' loads are not checked')
         return
-    short = []; memo = {}
-    def cost(res, inst):
-        if (res, inst) not in memo: memo[(res, inst)] = membudget.path_cost(res, inst)['peak']
-        return memo[(res, inst)]
+    short = []; memo = {}; at = [None]
+    def cost(res, inst):                                # (on the screen being checked: talk-only NPC types keep less there)
+        key = (at[0], res, inst)
+        if key not in memo: memo[key] = membudget.path_cost(res, inst, at[0])['peak']
+        return memo[key]
     for screen_s, sid_s in sorted({(int(b), int(a)) for a, b in re.findall(r'^\s*SET_SCRIPT\s+(\d+)\s*,\s*(\d+)', mh, re.M)}):
         lines = script_ops.get(str(sid_s)) or script_ops.get(sid_s)
         if not lines or f'sec{screen_s}:' not in mh: continue
+        at[0] = screen_s
         b = membudget.screen_budget(screen_s, maphead_text=mh, **sweep)
         worst = 0
         for loads, sets, known in sorted({p for h in range(24) for p in membudget.setup_paths(mh, screen_s, h, True)}, key=repr):
@@ -1079,9 +1081,9 @@ def place_digimon(comp, mh, report):
             report.append(f'screen {screen} slot {slot}: {DIGI_DATA[dig]["name"]} shares it with its other holder, by its presence rule')
             continue
         if slot >= len(m.digimon):                          # empty slot: a new entry
-            if not own and not MAP_FLAGS.get(screen, 0) & 0x80:
+            if (not own or screen in NEW_SCREENS) and not MAP_FLAGS.get(screen, 0) & 0x80:   # a new screen too: its NPCs would never spawn
                 raise BackendError(f'screen {screen} does not read its placed-Digimon list '
-                                 '(MAP_ENTRIES flags lack 0x80)', ln)
+                                 '(MAP_ENTRIES flags lack 0x80)' + ('; its screen file needs "reads_digimon": true' if screen in NEW_SCREENS else ''), ln)
             section = stats.pop('section', None)
             if section is not None and not 5 <= section <= 254:
                 raise BackendError(f'section {section}: a talk section is 5-254', ln)

@@ -798,3 +798,16 @@ Shared-NPC-slots-SET_DIGIMON-with-autotalk-bit-7-giv.patch
 Shared-NPC-slots-autotalk-bit-6-also-takes-the-place.patch
 Shared-NPC-slots-script.h-comes-in-without-clashing-.patch
 Shared-NPC-slots-the-position-registers-are-reached-.patch
+Net-Harbor-prototype-three-new-sea-fish-items-144-146.patch
+Net-Harbor-fishing-on-the-Dock-screen-300-with-three-sea-fish.patch
+Net-Harbor-prototype-save-record-for-the-Pier-fish-sizes.patch
+Net-Harbor-prototype-three-more-sea-fish-147-149.patch
+Net-Harbor-prototype-the-Pier-s-pool-is-where-a-cast.patch
+Net-Harbor-prototype-a-catch-of-150-cm-or-more-on-th.patch
+Net-Harbor-script-routine-0x3a-fish_record-reads-the.patch
+Net-Harbor-item-150-Abyss-Scale-an-evolution-item-Ul.patch
+Net-Harbor-talk-only-NPCs-a-screen-and-type-table-NP.patch
+Net-Harbor-the-sea-fish-as-finished-items-Digieel-148.patch
+Net-Harbor-room-in-the-MENU-overlay-the-byte-save-records.patch
+Net-Harbor-the-Pier-s-own-water-test-a-cast-onto-the.patch
+Quick-care-Net-Harbor-s-sea-fish-after-the-ordinary-.patch

@@ -286,6 +286,11 @@ The audit is also part of the normal map build. Inspect its diagnostics; move th
 spawn onto reachable floor or deliberately lower the chase range. Test an actual
 battle to completion, then another one on the same visit.
 
+Write each wild's talk handler as `face(wildN, tamer); battle();`. The turn pauses
+the game, and only a section that paused the game starts the clock again when it ends
+(`scriptPauseGame`, `decomp/src/main/script_interp.c`); with a bare `battle();` the
+game clock stays stopped after the fight (no hours pass, no care timers run).
+
 ## Integrate, build, measure and walk
 
 Register unique file/screen ids, the recipe and story sources in

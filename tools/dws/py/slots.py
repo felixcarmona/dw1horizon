@@ -74,7 +74,7 @@ def margins(screen, slot, kinds, story_state=False):
     b = membudget.screen_budget(screen, sweep_csv=os.devnull) if story_state else membudget.screen_budget(screen)    # (as backend.place_digimon)
     out = {}
     for t in kinds:
-        peak = max(membudget.path_cost(tuple(dict.fromkeys((t,) + c['loads'])), c['sets'] + ((t, slot),))['peak'] for c in b['paths'])
+        peak = max(membudget.path_cost(tuple(dict.fromkeys((t,) + c['loads'])), c['sets'] + ((t, slot),), screen)['peak'] for c in b['paths'])
         out[t] = b['available'] - peak
     return out, b
 

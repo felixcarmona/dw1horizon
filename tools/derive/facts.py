@@ -24,6 +24,7 @@ check only (nothing derived changes with them):
   sound_staging_max        SOUND_STAGING_MAX of include/dw/memmap.h (:246; 0x3E000 without it)
   npc_stage_max            field scratch capacity for compaction before heap allocation (0 without staging)
   npc_anim_keep            exact animation slots compiled for each species
+  npc_talk_only            (screen, type) pairs that also drop slots 34 and up on that screen
   heap_total               the malloc3 heap of the tree's last build (DW_HEAP_MAP, :89; membudget.heap_total_now), or null
 
 ORIG, ALT and SCRN are not stored: they also depend on the recipe (TEXT, EXTRA_STORY, FONT), so the steps work them
@@ -81,6 +82,20 @@ def npc_keep(text, twins=()):
     return rows
 
 
+def npc_talk_only(text):
+    """(screen, type) pairs whose NPC model also drops slots 34 and up there (NPC_TALK_ONLY, npc_anim_trim.c)."""
+    m = re.search(r'NPC_TALK_ONLY\[\] = \{(.*?)\};', re.sub(r'/\*.*?\*/', '', text or '', flags=re.S), re.S)
+    if not m:
+        return []
+    numbers = [int(x) for x in re.findall(r'-?\d+', m[1])]
+    pairs = []
+    for i in range(0, len(numbers) - 1, 2):
+        if numbers[i] < 0:
+            break
+        pairs.append([numbers[i], numbers[i + 1]])
+    return pairs
+
+
 def capture(w, heap_map=None):
     memmap = _read(w, 'include/dw/memmap.h')
     makefile = _read(w, 'Makefile') or ''
@@ -122,6 +137,7 @@ def capture(w, heap_map=None):
         'sound_staging_max': _define(memmap, 'SOUND_STAGING_MAX'),
         'heap_total': heap,
         'npc_stage_max': _define(memmap, 'NPC_STAGE_MAX') or 0,
+        'npc_talk_only': npc_talk_only(_read(w, 'src/main/npc_anim_trim.c')),
         'npc_anim_keep': npc_keep(_read(w, 'src/main/npc_anim_keep.c'), npc_twins(_read(w, 'src/main/mod_species.c'))),
     }
 

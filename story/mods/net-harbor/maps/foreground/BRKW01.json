@@ -1,0 +1,65 @@
+{
+ "collision": [],
+ "pieces": [
+  {
+   "name": "bollard-nw",
+   "png": "BRKW01-bollard-nw.png",
+   "at": [
+    164,
+    412
+   ],
+   "depth": [
+    176,
+    440
+   ]
+  },
+  {
+   "name": "bollard-ne",
+   "png": "BRKW01-bollard-ne.png",
+   "at": [
+    447,
+    412
+   ],
+   "depth": [
+    459,
+    440
+   ]
+  },
+  {
+   "name": "bollard-sw",
+   "png": "BRKW01-bollard-sw.png",
+   "at": [
+    174,
+    569
+   ],
+   "depth": [
+    186,
+    595
+   ]
+  },
+  {
+   "name": "bollard-se",
+   "png": "BRKW01-bollard-se.png",
+   "at": [
+    440,
+    569
+   ],
+   "depth": [
+    452,
+    595
+   ]
+  },
+  {
+   "name": "lamp",
+   "png": "BRKW01-lamp.png",
+   "at": [
+    556,
+    405
+   ],
+   "depth": [
+    606,
+    505
+   ]
+  }
+ ]
+}

@@ -76,9 +76,21 @@
     "moves": ["Giga Freeze", "Ice Statue", "Wind Cutter", null],
     "weights": [35, 15, 30, 20]
   },
+  "275": {
+    "moves": ["Danger Sting", "Megaton Punch", "Boulder Crash", "Water Blit"],
+    "weights": [35, 25, 25, 15]
+  },
+  "279": {
+    "moves": ["Venom Mist", "Death Claw", "Water Blit", "Nightmare"],
+    "weights": [30, 30, 25, 15]
+  },
   "289": {
     "moves": ["All Range Beam", "DG Dimension", "Delete Program", "Energy Bomb"],
     "weights": [40, 30, 30, 0]
+  },
+  "305": {
+    "moves": ["Scissor Claw", "Water Blit", "Aqua Jet", "Sonic Jab"],
+    "weights": [35, 30, 25, 10]
   },
   "314": {
     "moves": ["Megaton Punch", "Buster Dive", "Black Gate", null],

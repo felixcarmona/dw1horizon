@@ -1,0 +1,353 @@
+From 9b38f03c6d24655f7875d0d1482105b3197ff6ae Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 27 Dec 2026 16:24:40 +0000
+Subject: [PATCH] Net Harbor: the sea fish as finished items: Digieel (148)
+ replaces the Digipuffer, prices and effects, palette rows by fish, food for
+ the partner, the caught fish's own icon
+
+---
+ include/dw/item.h       |  4 ++++
+ include/dw/level.h      |  2 +-
+ src/fish/fish.c         | 20 ++++-------------
+ src/main/fish.c         |  6 ++---
+ src/main/item.c         | 31 ++++++++++++++++---------
+ src/main/partner_impl.c | 10 +++++----
+ text/main/item.yaml     | 50 +++++++++++++++++++++++------------------
+ 7 files changed, 66 insertions(+), 57 deletions(-)
+
+diff --git a/include/dw/item.h b/include/dw/item.h
+index a938b780..2fc71e96 100644
+--- a/include/dw/item.h
++++ b/include/dw/item.h
+@@ -92,6 +92,10 @@ void removeItem(ItemId type, uint8_t amount);
+ uint8_t getItemCount(ItemId type);
+ /* MOD: the Item Keeper's stored amount of an item (0..NUM_ITEMS-1): SCRIPT_STATE.smth[0x54 + id] for the disc's 128,
+  * MOD_KEEPER_NEW for the items past them (saved in the v1 payload's bytes 0x4E1.., main_menu.c) */
++/* MOD (Net Harbor): items 144..149 are sea fish, food like the lake fish (38..70): the partner eats them, a hungry one is fed by them */
++#define MOD_SEA_FISH_FIRST 144
++#define MOD_SEA_FISH_LAST 149
++#define MOD_IS_SEA_FISH(id) ((uint32_t)((id) - MOD_SEA_FISH_FIRST) <= MOD_SEA_FISH_LAST - MOD_SEA_FISH_FIRST)
+ #define NUM_KEEPER_IDS 159 /* the Item Keeper has a count for every id below this: NUM_ITEMS now, 144..158 reserved (0, unused) */
+ #define NUM_KEEPER_NEW (NUM_KEEPER_IDS - NUM_ORIGINAL_ITEMS)
+ /* the v1 payload has room for three of those counts (items 128..130); the others (131..) are saved in the extension's
+diff --git a/include/dw/level.h b/include/dw/level.h
+index 9cca94c0..9c760806 100644
+--- a/include/dw/level.h
++++ b/include/dw/level.h
+@@ -284,7 +284,7 @@ extern int16_t MOD_CARE[MOD_CARE_SIZE];
+  * MOD (item effects as data): what an item does when it is used, MOD_ITEM_FX[row][field]: field 0 the item id (-1 = the row is unused), then the fields below
+  * (a field left out of the item's "effect" block is 0). Written by tools/balance.py from content/items/*.json. itemFx answers the row of an item or NULL (no effect).
+  */
+-#define MOD_ITEM_FX_ROWS	64
++#define MOD_ITEM_FX_ROWS	57	/* MOD (Net Harbor): 56 rows in use; 64 rows left screen 115 short of heap once the sea fish took their main-executable rows */
+ #define MOD_FX_WIDTH		22
+ #define MOD_FX_ENERGY	1
+ #define MOD_FX_HAPPINESS	2
+diff --git a/src/fish/fish.c b/src/fish/fish.c
+index 0e5e975d..a83d770b 100644
+--- a/src/fish/fish.c
++++ b/src/fish/fish.c
+@@ -109,7 +109,7 @@ extern int8_t PARTNER_STATE;
+ extern uint8_t TEXTBOX_OPEN_TIMER;
+ extern int32_t VIEWPORT_DISTANCE;
+ extern int8_t FISH_D_8007A4B4[];
+-extern uint8_t ITEM_CLUT_DATA[];
++void setItemTexture(POLY_FT4 *prim, ItemId type);
+ extern int8_t FISH_BITE_CHANCE[];
+ extern SVECTOR FISH_D_8007A5BC[];
+ extern SVECTOR FISH_D_8007A594[];
+@@ -2325,19 +2325,7 @@ void FISH_drawBaitSprite(void)
+ 
+ 	prim = (POLY_FT4 *)GsGetWorkBase();
+ 	*(int32_t *)&prim->r0 = 0x808080;
+-	prim->tpage = getTPage(0, 0, 320, 0);
+-	{ /* MOD (Net Harbor prototype): the sheet has no cell for items 144.. yet: the Pier's fish show as the lake's first three */
+-		int32_t sprite = item->sprite;
+-
+-		if (sprite >= 144) {
+-			sprite -= 82;
+-		}
+-
+-		setClut(prim, 224, ITEM_CLUT_DATA[sprite] + 488);
+-		setUV0(prim, prim->u2 = (sprite % 16) * 16, prim->v1 = (sprite / 16) * 16);
+-	}
+-	prim->u1 = prim->u3 = prim->u0 + 0xf;
+-	prim->v2 = prim->v3 = prim->v0 + 0xf;
++	setItemTexture(prim, item->sprite); /* MOD (Net Harbor): the caught item may be past the disc's 128 icons (the sea fish have their own) */
+ 	setXYWH(prim, m2.t[0] - r, m2.t[1] - r, (r * 2), (r * 2));
+ 	setPolyFT4(prim);
+ 	addPrim(ACTIVE_ORDERING_TABLE->org + (m2.t[2] >> 4), prim);
+@@ -4761,8 +4749,8 @@ void FISH_unloadModel(TMDFileLoadingData *model)
+ 
+ /* MOD (Net Harbor prototype): the Pier (screen 300, the Dock's water), a grey-box fishing screen with six sea fish. Screen points are the
+  * background's pixel minus half its size (384 x 256): the water is the rows above 134, the pier below. Items 144..146, 147..149
+- * (Digisardine, Digimackerel, Digituna, Digisquid, Digipuffer, Digimarlin); a fish comes to the float only with its bait (sardine and
+- * squid: any; mackerel: a Digisardine; tuna: a Digimackerel; puffer: a Digisardine; marlin: a Digituna). The fish table
++ * (Digisardine, Digimackerel, Digituna, Digisquid, Digieel, Digimarlin); a fish comes to the float only with its bait (sardine and
++ * squid: any; mackerel: a Digisardine; tuna: a Digimackerel; eel: a Digisardine; marlin: a Digituna). The fish table
+  * and the bait ladder are FISH_PIER_KINDS and FISH_PIER_BITE in src/main/fish.c. Seadramon never comes (both times 9999). */
+ /* A cast from the edge of the quay lands 1560..2400 units north of the Tamer (power 5..20), straight ahead, and a screen row y is
+  * about 20 - 8.15 * y units north of it: the pool is the width of the picture (x +-380, about +-1600 units; the Dock's arrival
+diff --git a/src/main/fish.c b/src/main/fish.c
+index 0973d796..e194c9d1 100644
+--- a/src/main/fish.c
++++ b/src/main/fish.c
+@@ -18,14 +18,14 @@ int16_t FISH_RECORD_SIZE[8];
+ int16_t FISH_PIER_RECORD[6]; /* MOD (Net Harbor prototype): the Pier's size records by kind (saved: main_menu.c) */
+ 
+ /* MOD (Net Harbor prototype): the Pier's fish table and bait ladder live here (the fishing overlay has no bytes left).
+- * Kinds: 0 Digisardine, 1 Digimackerel, 2 Digituna, 3 Digipuffer (148, only to a Digisardine), 4 Digimarlin (149, only to a
++ * Kinds: 0 Digisardine, 1 Digimackerel, 2 Digituna, 3 Digieel (148, only to a Digisardine), 4 Digimarlin (149, only to a
+  * Digituna), 5 Digisquid (147, bites only at night, hours 20..4). Fields: item, size lo, size hi, move delay min, max, the
+  * bait it comes to (-1: any), 0. */
+ FishKindInfo FISH_PIER_KINDS[6] = {
+ 	{ 144, 20, 35, 30, 60, -1, 0 },
+ 	{ 145, 30, 55, 30, 60, 144, 0 },
+ 	{ 146, 60, 120, 40, 75, 145, 0 },
+-	{ 148, 15, 30, 30, 60, 144, 0 },
++	{ 148, 40, 90, 30, 60, 144, 0 },
+ 	{ 149, 150, 240, 40, 75, 146, 0 },
+ 	{ 147, 25, 45, 30, 60, -1, 0 },
+ };
+@@ -33,7 +33,7 @@ FishKindInfo FISH_PIER_KINDS[6] = {
+ /* rows: any other bait, a Digisardine (144), a Digimackerel (145), a Digituna (146); columns: the six kinds (percent) */
+ int8_t FISH_PIER_BITE[24] = {
+ 	45, 10, 2, 0, 0, 20,
+-	15, 55, 12, 14, 0, 12,
++	15, 55, 12, 10, 0, 12,
+ 	8, 20, 60, 0, 0, 8,
+ 	5, 10, 25, 0, 12, 8,
+ };
+diff --git a/src/main/item.c b/src/main/item.c
+index a37d72fc..3925c849 100644
+--- a/src/main/item.c
++++ b/src/main/item.c
+@@ -2054,7 +2054,7 @@ Item ITEM_PARA[NUM_ITEMS] = {
+ 	/* MOD (Net Harbor prototype): Digisardine, Digimackerel, Digituna (144..146), sea fish: food, caught on the Pier */
+ 	{
+ 		ITEM_PARA_NAME(DIGISARDINE)
+-		0x000007d0,
++		0x00000028,
+ 		0x0000,
+ 		0x0002,
+ 		0x00,
+@@ -2063,7 +2063,7 @@ Item ITEM_PARA[NUM_ITEMS] = {
+ 	},
+ 	{
+ 		ITEM_PARA_NAME(DIGIMACKEREL)
+-		0x000007d0,
++		0x00000050,
+ 		0x0000,
+ 		0x0002,
+ 		0x00,
+@@ -2072,17 +2072,17 @@ Item ITEM_PARA[NUM_ITEMS] = {
+ 	},
+ 	{
+ 		ITEM_PARA_NAME(DIGITUNA)
+-		0x000007d0,
++		0x000005dc,
+ 		0x0000,
+ 		0x0002,
+ 		0x00,
+ 		0x01,
+ 		0x0000,
+ 	},
+-	/* MOD (Net Harbor prototype): Digisquid (night), Digipuffer, Digimarlin (147..149), more sea fish: food */
++	/* MOD (Net Harbor prototype): Digisquid (night), Digieel, Digimarlin (147..149), more sea fish: food */
+ 	{
+ 		ITEM_PARA_NAME(DIGISQUID)
+-		0x000007d0,
++		0x000000fa,
+ 		0x0000,
+ 		0x0002,
+ 		0x00,
+@@ -2090,8 +2090,8 @@ Item ITEM_PARA[NUM_ITEMS] = {
+ 		0x0000,
+ 	},
+ 	{
+-		ITEM_PARA_NAME(DIGIPUFFER)
+-		0x000007d0,
++		ITEM_PARA_NAME(DIGIEEL)
++		0x00000320,
+ 		0x0000,
+ 		0x0002,
+ 		0x00,
+@@ -2100,7 +2100,7 @@ Item ITEM_PARA[NUM_ITEMS] = {
+ 	},
+ 	{
+ 		ITEM_PARA_NAME(DIGIMARLIN)
+-		0x000007d0,
++		0x00001770,
+ 		0x0000,
+ 		0x0002,
+ 		0x00,
+@@ -2148,8 +2148,9 @@ uint8_t ITEM_CLUT_DATA[NUM_ITEMS] = {
+ 	0x0b, 0x08, 0x0c, 0x04,
+ 	/* MOD: the LB disks (141..143): their own blue palette rows, 0..2 of the rows at VRAM 240,504 (setItemTexture) */
+ 	0x00, 0x01, 0x02,
+-	/* MOD: Digisardine, Digimackerel, Digituna (144..146): rows 3..5; Digisquid, Digipuffer: rows 6, 7; Digimarlin shares the tuna's row 5 (VRAM holds eight); Abyss Scale (150, placeholder icon) shares row 5 too */
+-	0x03, 0x04, 0x05, 0x06, 0x07, 0x05, 0x05,
++	/* MOD: the sea fish (144..149) take palette rows 3..7 by fish: Digisardine and Digimackerel share row 3, Digituna 6, Digisquid 4,
++	 * Digieel 5, Digimarlin 7; the Abyss Scale (150, placeholder icon) shares the Digituna's row 6 (VRAM holds eight) */
++	0x03, 0x03, 0x06, 0x04, 0x05, 0x07, 0x06,
+ };
+ 
+ /* MOD: the Item Keeper's counts of the items past the disc's 128 (item.h keeperCount) */
+@@ -2172,6 +2173,13 @@ uint8_t EVOLUTION_ITEM_TARGET[44] = {
+ 	0x3b, 0x3c, 0x3d, 0x3e,
+ };
+ 
++/* MOD (Net Harbor): the Digieel is food that also cures sickness, the die of Medicine (a certain cure) */
++static void handleCureFood(int16_t itemId)
++{
++	handleFood(itemId);
++	handleMedicineHealing(0, 10);
++}
++
+ ItemFunction ITEM_FUNCTIONS[NUM_ITEMS] = {
+ 	(ItemFunction)handleHPHealingItem,
+ 	(ItemFunction)handleHPHealingItem,
+@@ -2324,8 +2332,9 @@ ItemFunction ITEM_FUNCTIONS[NUM_ITEMS] = {
+ 	(ItemFunction)handleFood,
+ 	(ItemFunction)handleFood,
+ 	(ItemFunction)handleFood,
++	/* MOD: Digisquid, Digieel (food that cures sickness), Digimarlin */
+ 	(ItemFunction)handleFood,
+-	(ItemFunction)handleFood,
++	(ItemFunction)handleCureFood,
+ 	(ItemFunction)handleFood,
+ 	/* MOD: Abyss Scale, an evolution item (MOD_EVO_ITEMS) */
+ 	(ItemFunction)handleEvoItems,
+diff --git a/src/main/partner_impl.c b/src/main/partner_impl.c
+index a2fd4d49..dcfd7716 100644
+--- a/src/main/partner_impl.c
++++ b/src/main/partner_impl.c
+@@ -1713,11 +1713,11 @@ int32_t partnerWillRefuseItem(void)
+ 	if ((item >= 0x21) && (item < 0x26))
+ 		return 1;
+ 	/* MOD (care-free partner): food is refused, and not used up */
+-	if (type == MOD_CARE_FREE_SPECIES && (((item >= 0x26) && (item < 0x47)) || (item == 0x79) || (item == 0x7A)))
++	if (type == MOD_CARE_FREE_SPECIES && (((item >= 0x26) && (item < 0x47)) || (item == 0x79) || (item == 0x7A) || MOD_IS_SEA_FISH(item)))
+ 		return 1;
+ 
+ 	if (((item >= 0x47) && (item < 0x73)) ||
+-	    ((item >= 0x7C) && (item < 0x80)) || (item >= 0x83 && item < NUM_ITEMS)) {
++	    ((item >= 0x7C) && (item < 0x80)) || (item >= 0x83 && item < NUM_ITEMS && !MOD_IS_SEA_FISH(item))) { /* MOD (Net Harbor): 144..149 are food */
+ 		if (item >= 0x7C) {
+ 			/* MOD (evolution rules as data): the level the partner must have is MOD_EVO_ITEMS'; an item without a row does nothing */
+ 			ModEvoItem *modItem = getModEvoItem(item);
+@@ -1890,7 +1890,8 @@ void partnerHandleFoodFeed(int32_t itemType)
+ 	if (PARTNER_PARA.condition & 4) {
+ #if VERSION_EQUAL_OR_NEWER(JP_TRIAL)
+ 		if (((itemType < 0x26) || (itemType >= 0x47)) &&
+-		    (itemType != 0x79) && (itemType != 0x7a)) {
++		    (itemType != 0x79) && (itemType != 0x7a) &&
++		    !MOD_IS_SEA_FISH(itemType)) {
+ 			return;
+ 		}
+ #endif
+@@ -1918,7 +1919,8 @@ void partnerHandleFoodFeed(int32_t itemType)
+ 	}
+ 
+ 	if (((itemType < 0x26) || (itemType >= 0x47)) &&
+-	    (itemType != 0x79) && (itemType != 0x7a)) {
++	    (itemType != 0x79) && (itemType != 0x7a) &&
++	    !MOD_IS_SEA_FISH(itemType)) {
+ 		return;
+ 	}
+ 
+diff --git a/text/main/item.yaml b/text/main/item.yaml
+index 7a1e4850..14d08f27 100644
+--- a/text/main/item.yaml
++++ b/text/main/item.yaml
+@@ -977,21 +977,27 @@ ITEM_NAMES:
+     - name: DIGISARDINE
+       ja: デジイワシ
+       en_us: Digisardine
++      en_eu: DigiSardine
+     - name: DIGIMACKEREL
+       ja: デジサバ
+       en_us: Digimackerel
++      en_eu: DigiMackerel
+     - name: DIGITUNA
+       ja: デジマグロ
+       en_us: Digituna
++      en_eu: DigiTuna
+     - name: DIGISQUID
+       ja: デジイカ
+       en_us: Digisquid
+-    - name: DIGIPUFFER
+-      ja: デジフグ
+-      en_us: Digipuffer
++      en_eu: DigiSquid
++    - name: DIGIEEL
++      ja: デジウナギ
++      en_us: Digieel
++      en_eu: DigiEel
+     - name: DIGIMARLIN
+       ja: デジカジキ
+       en_us: Digimarlin
++      en_eu: DigiMarlin
+     - name: ABYSS_SCALE
+       ja: アビススケイル
+       en_us: Abyss Scale
+@@ -1571,40 +1577,40 @@ ITEM_DESCS:
+         - Speed +100, max 1300
+         - NULL
+     - name: STR_ITEM_DESC_DIGISARDINE
+-      ja: 食べ物。海の魚。
+-      en_us: A small sea fish. Food
++      ja: 食べ物。つかれが少しとれる。
++      en_us: Eases tiredness a little.
+       en_eu:
+-        - A small sea fish. Food
++        - Eases tiredness a little.
+         - NULL
+     - name: STR_ITEM_DESC_DIGIMACKEREL
+-      ja: 食べ物。海の魚。
+-      en_us: A sea fish. Good food
++      ja: 食べ物。おなかいっぱい。きげんアップ。
++      en_us: Filling and cheerful.
+       en_eu:
+-        - A sea fish. Good food
++        - Filling and cheerful.
+         - NULL
+     - name: STR_ITEM_DESC_DIGITUNA
+-      ja: 食べ物。海の魚。
+-      en_us: A big sea fish. Great food
++      ja: 食べ物。すごくおなかいっぱい。体重+3。
++      en_us: Hugely filling; weight +3.
+       en_eu:
+-        - A big sea fish. Great food
++        - Hugely filling; weight +3.
+         - NULL
+     - name: STR_ITEM_DESC_DIGISQUID
+-      ja: 食べ物。海の魚。
+-      en_us: A night sea fish. Food
++      ja: 食べ物。おなかいっぱい。つかれがとれる。
++      en_us: Filling; eases tiredness.
+       en_eu:
+-        - A night sea fish. Food
++        - Filling; eases tiredness.
+         - NULL
+-    - name: STR_ITEM_DESC_DIGIPUFFER
+-      ja: 食べ物。海の魚。
+-      en_us: A round sea fish. Good food
++    - name: STR_ITEM_DESC_DIGIEEL
++      ja: 食べ物。おなかいっぱい。病気がなおる。
++      en_us: Filling; cures sickness.
+       en_eu:
+-        - A round sea fish. Good food
++        - Filling; cures sickness.
+         - NULL
+     - name: STR_ITEM_DESC_DIGIMARLIN
+-      ja: 食べ物。海の魚。
+-      en_us: A giant sea fish. Best food
++      ja: じゅみょう+4h。しつけアップ。
++      en_us: Life +4h; discipline up.
+       en_eu:
+-        - A giant sea fish. Best food
++        - Life +4h; discipline up.
+         - NULL
+     - name: STR_ITEM_DESC_ABYSS_SCALE
+       ja: メタルシードラモンにしんか！

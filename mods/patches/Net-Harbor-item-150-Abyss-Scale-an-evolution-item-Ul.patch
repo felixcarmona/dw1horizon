@@ -1,0 +1,121 @@
+From b62f0b3feb8f8b6d55627d6e3b71a3fa07beb9c6 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 27 Dec 2026 03:15:24 +0000
+Subject: [PATCH] Net Harbor: item 150 Abyss Scale, an evolution item (Ultimate
+ -> MetalSeadramon); NUM_ITEMS 151, one more row in the evolution item table
+ (MOD_EVO_ITEM_MAX 15), kept through a lost battle
+
+---
+ include/dw/ids.h    |  2 +-
+ include/dw/level.h  |  2 +-
+ src/main/item.c     | 15 +++++++++++++--
+ src/main/utils2.c   |  2 +-
+ text/main/item.yaml |  9 +++++++++
+ 5 files changed, 25 insertions(+), 5 deletions(-)
+
+diff --git a/include/dw/ids.h b/include/dw/ids.h
+index b618270e..8bdf7f5f 100644
+--- a/include/dw/ids.h
++++ b/include/dw/ids.h
+@@ -162,7 +162,7 @@ typedef uint16_t CardId;
+ 
+ /* Items */
+ #define NUM_ORIGINAL_ITEMS	128	/* the disc's items: the icon sheet (16x8 grid), shop stock flags 0x180 + id, Item Keeper counts */
+-#define NUM_ITEMS		150	/* MOD: ITEM_PARA, ITEM_FUNCTIONS, ITEM_CLUT_DATA rows (ids.md "Items") */
++#define NUM_ITEMS		151	/* MOD: ITEM_PARA, ITEM_FUNCTIONS, ITEM_CLUT_DATA rows (ids.md "Items") */
+ #define ITEM_ID_LIMIT		255	/* MOD: ids 0..254 fit the u8 carriers (menus, scripts, pstats, the v1 save), 0xFF = none */
+ 
+ /* Techniques */
+diff --git a/include/dw/level.h b/include/dw/level.h
+index 35539807..9cca94c0 100644
+--- a/include/dw/level.h
++++ b/include/dw/level.h
+@@ -374,7 +374,7 @@ int32_t evoRequirementPoints(int32_t met);
+ int32_t evoPartnerTopStat(void);
+ 
+ /* items past the original evolution items (0x47-0x72) that force an evolution: {item, target, level the partner must have}, -1 = unused */
+-#define MOD_EVO_ITEM_MAX	14
++#define MOD_EVO_ITEM_MAX	15
+ typedef struct {
+ 	int16_t item;
+ 	int16_t target;
+diff --git a/src/main/item.c b/src/main/item.c
+index a32a4f7c..a37d72fc 100644
+--- a/src/main/item.c
++++ b/src/main/item.c
+@@ -2107,6 +2107,15 @@ Item ITEM_PARA[NUM_ITEMS] = {
+ 		0x01,
+ 		0x0000,
+ 	},
++	{
++		ITEM_PARA_NAME(ABYSS_SCALE)
++		0x00000000,
++		0x0000,
++		0x0004,
++		0x00,
++		0x00,
++		ITEM_FLAG_KEPT,
++	},
+ };
+ 
+ ITEM_NAMES_TEXT
+@@ -2139,8 +2148,8 @@ uint8_t ITEM_CLUT_DATA[NUM_ITEMS] = {
+ 	0x0b, 0x08, 0x0c, 0x04,
+ 	/* MOD: the LB disks (141..143): their own blue palette rows, 0..2 of the rows at VRAM 240,504 (setItemTexture) */
+ 	0x00, 0x01, 0x02,
+-	/* MOD: Digisardine, Digimackerel, Digituna (144..146): rows 3..5; Digisquid, Digipuffer: rows 6, 7; Digimarlin shares the tuna's row 5 (VRAM holds eight) */
+-	0x03, 0x04, 0x05, 0x06, 0x07, 0x05,
++	/* MOD: Digisardine, Digimackerel, Digituna (144..146): rows 3..5; Digisquid, Digipuffer: rows 6, 7; Digimarlin shares the tuna's row 5 (VRAM holds eight); Abyss Scale (150, placeholder icon) shares row 5 too */
++	0x03, 0x04, 0x05, 0x06, 0x07, 0x05, 0x05,
+ };
+ 
+ /* MOD: the Item Keeper's counts of the items past the disc's 128 (item.h keeperCount) */
+@@ -2318,6 +2327,8 @@ ItemFunction ITEM_FUNCTIONS[NUM_ITEMS] = {
+ 	(ItemFunction)handleFood,
+ 	(ItemFunction)handleFood,
+ 	(ItemFunction)handleFood,
++	/* MOD: Abyss Scale, an evolution item (MOD_EVO_ITEMS) */
++	(ItemFunction)handleEvoItems,
+ };
+ // clang-format on
+ 
+diff --git a/src/main/utils2.c b/src/main/utils2.c
+index 29ccd37d..885ce1f1 100644
+--- a/src/main/utils2.c
++++ b/src/main/utils2.c
+@@ -364,7 +364,7 @@ _Static_assert(NUM_ITEMS - NUM_ORIGINAL_ITEMS <= MOD_ITEM_PAGE0_CELLS + MOD_ITEM
+ #define MOD_ITEM_CLUT_FIRST	141
+ #define MOD_ITEM_CLUT_X		240
+ #define MOD_ITEM_CLUT_Y		504
+-_Static_assert(NUM_ITEMS - MOD_ITEM_CLUT_FIRST <= 9, "VRAM 240,504..511 holds eight own palette rows (ITEM_CLUT_DATA values 0..7; two items share a row)");
++_Static_assert(NUM_ITEMS - MOD_ITEM_CLUT_FIRST <= 10, "VRAM 240,504..511 holds eight own palette rows (ITEM_CLUT_DATA values 0..7; three items share a row)");
+ 
+ void setItemTexture(POLY_FT4 *prim, ItemId type) /* MOD: was u8 */
+ {
+diff --git a/text/main/item.yaml b/text/main/item.yaml
+index 72bab439..7a1e4850 100644
+--- a/text/main/item.yaml
++++ b/text/main/item.yaml
+@@ -992,6 +992,9 @@ ITEM_NAMES:
+     - name: DIGIMARLIN
+       ja: デジカジキ
+       en_us: Digimarlin
++    - name: ABYSS_SCALE
++      ja: アビススケイル
++      en_us: Abyss Scale
+ 
+ ITEM_DESCS:
+   storage: {eu: literal}
+@@ -1603,3 +1606,9 @@ ITEM_DESCS:
+       en_eu:
+         - A giant sea fish. Best food
+         - NULL
++    - name: STR_ITEM_DESC_ABYSS_SCALE
++      ja: メタルシードラモンにしんか！
++      en_us: Digivolves into MetalSeadramon!
++      en_eu:
++        - Digivolves into MetalSeadramon!
++        - NULL
+-- 
+2.55.0
+

@@ -47,11 +47,12 @@ def base_map(name, distance=None, pitch=None):
     return m
 
 
-def import_png(base_name, png, out_tfs, new_palette=True):
+def import_png(base_name, png, out_tfs, new_palette=True, palette_from=None):
     """The background: our PNG as a TFS with the tile layout of the base map (a new palette: every pixel is ours).
-    dwmap.py import-png, called in this process (tools/derive runs the recipes in one process)."""
+    dwmap.py import-png, called in this process (tools/derive runs the recipes in one process). palette_from: the PNGs
+    that choose the palette (dwmap.import_png), for two backgrounds of one screen that share it."""
     e = extracted(base_name)
-    dwmap.import_png(e + '.MAP', e + '.TFS', png, out_tfs, new_palette)
+    dwmap.import_png(e + '.MAP', e + '.TFS', png, out_tfs, new_palette, palette_from)
 
 
 def bg(argv):

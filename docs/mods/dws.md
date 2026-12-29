@@ -222,7 +222,7 @@ first and the original follows unless you `return`). `after` needs an extended-s
 | `set_trigger(n)`, `clear_trigger(n)` | raw triggers (warns outside 717-788) |
 | `music(n)`, `sound(bank, n)`, `warp(screen, exit: 0, section: 255)` | |
 | `wait(30)`, `wait(2s)`, `wait(5 ticks)` | `DELAY` (20 ticks per second) |
-| `battle();` | the NPC of the section fights you |
+| `battle();` | the NPC of the section fights you. A wild's handler is `face(wild0, tamer); battle();`: the turn pauses the game (`scriptPauseGame`), and only a section that paused the game starts the clock again when it ends, so a bare `battle();` leaves the game clock stopped after the fight |
 | `battle(foes: [a, b, c], escape: false);` | predefined enemies (up to 3); the result is `won`, `lost`, `fled` in conditions |
 | `cutscene { ... }` | `SET_TRIGGER 44`, then the body. Nothing clears it: the engine does, at the start of the next script event (`scriptPauseGame`, `script_interp.c:2672`; it reads it just before, `:2659`, to decide whether the NPC turns to the tamer). Also `cutscene_start();` (the same) and `hide_hud();` (`FADEOUT_HUD 0`). It writes nothing else: none of the 14 sections that set trigger 44 on the disc writes `FADEOUT_HUD 0` or `UNSET_TRIGGER 44` beside it |
 | `walk(who, x, z, camera: false)`, `run(...)` | `ENTITY_WALK_TO[_WITH_CAMERA]`; `let h = walk(...); await h;` waits for it |

@@ -41,7 +41,7 @@ class EvoChampionItems(unittest.TestCase):
 
     def test_rule_rows_need_a_champion(self):
         rules = {r['item']: r for r in load('content/tables/evolution-rules.json')['evolutionItemRules']}
-        self.assertLessEqual(len(rules), 14)                  # MOD_EVO_ITEM_MAX
+        self.assertLessEqual(len(rules), 15)  # MOD_EVO_ITEM_MAX
         for iid, _, sid, _ in ITEMS:
             self.assertEqual((rules[iid]['target'], rules[iid]['partnerLevel']), (sid, 4))
 

@@ -1,0 +1,30 @@
+From 7f18a983f88b52693647e180a77ae247ef596090 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 26 Dec 2026 22:41:01 +0000
+Subject: [PATCH 2/2] Net Harbor prototype: a catch of 150 cm or more on the
+ Pier gets the Wow! line (the Pier reads every size in cm)
+
+---
+ src/fish/fish.c | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/fish/fish.c b/src/fish/fish.c
+index db028f61..0e5e975d 100644
+--- a/src/fish/fish.c
++++ b/src/fish/fish.c
+@@ -4315,9 +4315,9 @@ stateD:
+ 		       &MAIN_D_80124C54[((FISHING_DATA_PTR->hooked.fish.size / 10) % 10) * 2], 2);
+ 	}
+ #else
+-	if ((FISHING_DATA_PTR->hooked.fish.size >= 0xc8) && (FISHING_DATA_PTR->mapId != 300)) { /* MOD (Net Harbor): the Pier reads every size in cm (a 240 cm Digimarlin is 2 m 40, not 1 m 40) */
+-		metres = FISHING_DATA_PTR->hooked.fish.size / 200;
+-		centimetres = FISHING_DATA_PTR->hooked.fish.size % 200;
++	if (FISHING_DATA_PTR->hooked.fish.size >= ((FISHING_DATA_PTR->mapId == 300) ? 150 : 0xc8)) { /* MOD (Net Harbor): the Pier reads every size in cm (a 240 cm Digimarlin is 2 m 40, not 1 m 40) and a catch from 150 cm is the "Wow!" line */
++		metres = FISHING_DATA_PTR->hooked.fish.size / ((FISHING_DATA_PTR->mapId == 300) ? 100 : 200);
++		centimetres = FISHING_DATA_PTR->hooked.fish.size % ((FISHING_DATA_PTR->mapId == 300) ? 100 : 200);
+ 		sprintf(FISHING_DATA_PTR->messageBuffer, FISH_FMT_GREAT_TOTAL_LENGTH_M_CM, metres,
+ 		        centimetres);
+ 	} else if (FISHING_DATA_PTR->hooked.fish.size >= 0x64) {
+-- 
+2.55.0
+

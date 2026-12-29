@@ -91,9 +91,9 @@ SMALL_TABLES = [
     ('fishBiteChance', 'FISH_REL.BIN', 'FISH_BITE_CHANCE', '<b', None),
     ('fishBaitChances', 'FISH_REL.BIN', 'FISH_BAIT_CHANCES', '<BB', ('item', 'threshold')),
     # rows that mix data and addresses (the addresses move with every build): KEEP names the fields left as the executable has them
-    ('fishingMaps', 'FISH_REL.BIN', 'FISHING_MAP_DATA', '<hhiiiihhIiIIhhIIi',
+    ('fishingMaps', 'FISH_REL.BIN', 'FISHING_MAP_DATA', '<hhiiiihhIiIIhhIIiII',
      ('map', 'unk2', 'scale', 'unk8', 'fishScaleSmall', 'fishScaleLarge', 'seadramonTime1', 'seadramonTime2', 'spots', 'spotCount',
-      'isWater', 'unk24', 'castRange', 'unk2A', 'sprite', 'waypoints', 'waypointCount')),
+      'isWater', 'unk24', 'castRange', 'unk2A', 'sprite', 'waypoints', 'waypointCount', 'kinds', 'bite')),
     ('trainingScreens', 'TRN_REL.BIN', 'TRN_TRAINING_SPOTS', '<iI', ('map', 'spots')),
     ('trainingScreensb', 'TRN2_REL.BIN', 'TRN2_TRAINING_SPOTS', '<iI', ('map', 'spots')),
     # the slot machine of the brains gym: the three reels (13 symbols each; 7 is the jackpot) and the help it gives (0 none, 1 and 2 two kinds), in TRN and TRN2
@@ -129,7 +129,7 @@ SMALL_TABLES = [
     ('curlingRivals', 'KAR_REL.BIN', 'KAR_RIVALS', '<h10B', ('species', 'style', 'aimClip', 'throwClip', 'releaseClip', 'hold', 'aimNoise', 'powerNoise', 'hitPercent', 'icon', 'room')),
 ]
 
-KEEP = {'fishingMaps': ('spots', 'spotCount', 'isWater', 'unk24', 'sprite', 'waypoints', 'waypointCount'),
+KEEP = {'fishingMaps': ('spots', 'spotCount', 'isWater', 'unk24', 'sprite', 'waypoints', 'waypointCount', 'kinds', 'bite'),
         'trainingScreens': ('spots',), 'trainingScreensb': ('spots',)}
 
 TABLES = [
@@ -176,13 +176,13 @@ TABLES = [
     ('evolutionUltimate', 'SLUS_010.32', 'MOD_EVO_ULTIMATE', 64),
     ('evolutionSpecial', 'SLUS_010.32', 'MOD_EVO_SPECIAL', 18),
     ('evolutionRules', 'SLUS_010.32', 'MOD_EVO_RULES', 300),
-    ('evolutionItemRules', 'SLUS_010.32', 'MOD_EVO_ITEMS', 84),
+    ('evolutionItemRules', 'SLUS_010.32', 'MOD_EVO_ITEMS', 90),
     ('medals', 'SLUS_010.32', 'MOD_MEDALS', 256),
     ('tamerLevel', 'SLUS_010.32', 'MOD_TAMER_LEVEL', 66),
     ('clock', 'SLUS_010.32', 'MOD_CLOCK', 2),
     ('evolutionFormula', 'SLUS_010.32', 'MOD_EVO_FORMULA', 62),
     ('newGame', 'SLUS_010.32', 'MOD_NEWGAME', 80),
-    ('itemEffects', 'SLUS_010.32', 'MOD_ITEM_FX', 2816),
+    ('itemEffects', 'SLUS_010.32', 'MOD_ITEM_FX', 2508),
     ('careRules', 'SLUS_010.32', 'MOD_CARE', 302),
     ('modelScale', 'SLUS_010.32', 'MOD_MODEL_SCALE', 32),
     ('animatedTexture', 'SLUS_010.32', 'MOD_ANIM_TEXTURE', 64),
@@ -568,7 +568,7 @@ def decode_named(key, exe):
 
 
 ITEM_EFFECT_FIELDS = ['energy', 'happiness', 'weight', 'tiredness', 'discipline', 'lifetime', 'addHP', 'addMP', 'healHP', 'healMP', 'addOffense', 'addDefense', 'addSpeed', 'addBrain', 'boostFlag', 'boostValue', 'boostHours', 'sickChance', 'healHPDiv', 'cureInjury', 'cureSickness']
-ITEM_EFFECT_ROWS = 64
+ITEM_EFFECT_ROWS = 57
 
 
 def encode_item_effects(fx):
@@ -714,7 +714,7 @@ def encode_medals(rows):
 
 # lists of small rows with a fixed room, empty rows -1: key -> (struct format, JSON fields, room); content/tables/evolution-rules.json
 ROW_RULES = {'evolutionRookieWeights': ('<3h', ('from', 'to', 'weight'), 1), 'evolutionFresh': ('<2h', ('from', 'to'), 16), 'evolutionUltimate': ('<2h', ('from', 'to'), 16),
-             'evolutionItemRules': ('<3h', ('item', 'target', 'partnerLevel'), 14),
+             'evolutionItemRules': ('<3h', ('item', 'target', 'partnerLevel'), 15),
              'tournamentRemap': ('<2h', ('from', 'to'), 4),
              'modelScale': ('<2h', ('species', 'percent'), 8), 'animatedTexture': ('<2h', ('species', 'width'), 16)}
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Every pickup on a new screen can be picked up from comfortable floor (reach.check_pickups): the ground spots of
 content/ground-items.json on the new screens (where each lies: its "at", else its script tile; a script shared with an
-original screen keeps the original's tiles) and the spawn_item / spawn_chest calls of the story files that make a new
-screen.
+original screen keeps the original's tiles), the spawn_item / spawn_chest calls of the story files that make a new
+screen, and the spawn_chest calls of a .dws file's `script new for screen N` blocks.
 
     check_pickups.py --screens DIR [STORY.py ...]   the built maps (DIR: NNN-name.json and FILE.MAP) and the story
                                                     files (default: the everything recipe's); derive's maps step runs
@@ -59,6 +59,41 @@ def story_pickups(path):
     return screens[0], items, chests, errors
 
 
+def dws_pickups(path):
+    """[(screen, items, chests, errors)] of one .dws file: the spawn_chest(item, x, y, z, rotation, flag) calls inside each
+    `script new for screen N` block (its screen is N). Its spawn_item calls are the registry's ground spots (pickups.py),
+    which run() checks already; a `script <id>` block names no screen and is left out."""
+    from dws import parser
+    tree = parser.parse(Path(path).read_text(), str(path))
+    out = []
+
+    def calls(node, found):
+        if isinstance(node, parser.Node):
+            if node.kind == 'call' and getattr(node.fn, 'name', None) == 'spawn_chest':
+                found.append(node)
+            for k, v in node.__dict__.items():
+                if k != 'pos':
+                    calls(v, found)
+        elif isinstance(node, (list, tuple)):
+            for v in node:
+                calls(v, found)
+        return found
+
+    for script in (n for n in tree if isinstance(n, parser.Node) and n.kind == 'script' and n.new_for is not None):
+        chests, errors = [], []
+        for n in calls(script.body, []):
+            where = f'{os.path.relpath(path, ROOT)}:{n.pos[1] if isinstance(n.pos, tuple) else n.pos} spawn_chest'
+            args = [v for _, v in n.args]
+            nums = [getattr(v, 'v', None) if getattr(v, 'kind', None) == 'num' else None for v in args[1:5]]
+            if len(args) < 5 or None in nums:
+                errors.append(f'{where}: needs literal x, y, z and rotation for the pickup check'); continue
+            x, _, z, rotation = nums
+            chests.append((where, (x, z), rotation))
+        if chests or errors:
+            out.append((script.new_for, [], chests, errors))
+    return out
+
+
 def built_maps(screens_dir):
     """{screen: (name, loader)} of the maps in a built screens folder."""
     out = {}
@@ -88,16 +123,20 @@ def run(maps, sources, registry=pickups.REGISTRY, new_from=300):
             errors.append(f'screen {screen}: ground spots registered but no map to check them on'); continue
         items[screen] = [(f'screen {screen} ground spot {i}', t) for i, t in spots]
     for src in progress.items(sources, 'story file', name=lambda s: os.path.basename(str(s))):
-        if not str(src).endswith('.py'):
+        if str(src).endswith('.py'):
+            found = [story_pickups(src)]
+        elif str(src).endswith('.dws'):
+            found = dws_pickups(src)
+        else:
             continue
-        screen, its, chs, errs = story_pickups(src)
-        errors += errs
-        if screen is None or not (its or chs):
-            continue
-        if screen not in maps:
-            errors.append(f'{src}: screen {screen} has pickups but no map to check them on'); continue
-        items.setdefault(screen, []).extend(its)
-        chests.setdefault(screen, []).extend(chs)
+        for screen, its, chs, errs in found:
+            errors += errs
+            if screen is None or not (its or chs):
+                continue
+            if screen not in maps:
+                errors.append(f'{src}: screen {screen} has pickups but no map to check them on'); continue
+            items.setdefault(screen, []).extend(its)
+            chests.setdefault(screen, []).extend(chs)
     count = 0
     for screen in progress.items(sorted(set(items) | set(chests)), 'screen', name=lambda s: s):
         name, load = maps[screen]

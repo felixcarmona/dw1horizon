@@ -1,0 +1,37 @@
+From 85f442922062db61a71fbf5817918d5ba22b51f2 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Mon, 28 Dec 2026 20:29:47 +0000
+Subject: [PATCH] Quick care: Net Harbor's sea fish after the ordinary food
+
+---
+ src/main/mod_feed.c | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/src/main/mod_feed.c b/src/main/mod_feed.c
+index 10f28552..d24e5191 100644
+--- a/src/main/mod_feed.c
++++ b/src/main/mod_feed.c
+@@ -123,7 +123,7 @@ static uint8_t feedMenuReading; /* file queue: 1 queued/reading, 0 complete */
+ #define RANK_SCOLD	1	/* walking away clears it */
+ #define RANK_CURE	2	/* the surest cure of what it has first */
+ #define RANK_POTTY	3
+-#define RANK_FOOD	4	/* its favourite first */
++#define RANK_FOOD	4	/* its favourite first, the sea fish last */
+ #define RANK_HEAL	5	/* HP or MP below 30% */
+ #define RANK_RECOVERY	7	/* optional recovery above the care threshold */
+ #define RANK_SLEEP	6	/* fed and cared for first: sleeping hungry or sick costs */
+@@ -154,8 +154,9 @@ static int32_t needRank(ItemId type)
+ 		return 0;
+ 	}
+ 	if (fn == (ItemFunction)handleFood) {
+-		/* eating when not hungry costs happiness and discipline */
+-		return (condition & CONDITION_HUNGRY) ? RANK_FOOD * 0x100 + !isFavourite(type) : 0;
++		/* eating when not hungry costs happiness and discipline; Net Harbor's sea fish (Crabmon's records, the Digituna
++		 * for the Grotto, Octomon's dishes) after the ordinary food */
++		return (condition & CONDITION_HUNGRY) ? RANK_FOOD * 0x100 + !isFavourite(type) + MOD_IS_SEA_FISH(type) * 2 : 0;
+ 	}
+ 	if (type == PORT_POTTY) {
+ 		return (condition & CONDITION_POOPY) ? RANK_POTTY * 0x100 : 0;
+-- 
+2.55.0
+

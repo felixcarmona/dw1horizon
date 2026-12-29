@@ -1,0 +1,98 @@
+From 25dbb51deda0dadc9e333d8d03b2a4c3e5fd5717 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 27 Dec 2026 10:41:48 +0000
+Subject: [PATCH] Net Harbor: talk-only NPCs, a screen and type table
+ (NPC_TALK_ONLY): there the NPC model also drops its battle and technique
+ slots (34 and up); 223 Crabmon, 209 Divermon
+
+---
+ src/main/npc_anim_trim.c | 41 ++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 41 insertions(+)
+
+diff --git a/src/main/npc_anim_trim.c b/src/main/npc_anim_trim.c
+index ed05ab6a..76ebd309 100644
+--- a/src/main/npc_anim_trim.c
++++ b/src/main/npc_anim_trim.c
+@@ -20,10 +20,16 @@
+  * - Runs before GsMapModelingData (the TMD is still in file form) and only
+  *   for valid species; partner and tamer models (fixed
+  *   buffers) are never touched.
++ * - Talk-only NPCs (NPC_TALK_ONLY): on the screens listed there the type only
++ *   stands and talks (no battle can start with it there), so its battle and
++ *   technique slots (34 and up) are dropped too. Only in the field (GAME_STATE
++ *   0): a cup on the lobby screen frees the field NPCs, then loads its
++ *   opponents with GAME_STATE 5, and those keep every slot.
+  */
+ #include <dw/params.h>
+ #include <dw/species.h>
+ #include <dw/types.h>
++#include <dw/ids.h>
+ 
+ #define MAX_ANIM_SLOTS		64
+ 
+@@ -40,6 +46,36 @@ NpcTrimStats MOD_NPC_TRIM_STATS;
+ int32_t MOD_NPC_STUB_HITS;	/* startAnimation landed on a stub (should stay 0) */
+ int32_t MOD_NPC_STUB_LAST;	/* (type << 8) | slot of the last one */
+ 
++/*
++ * MOD (talk-only NPCs): screen, type pairs, -1 ends. Read by tools/derive/facts.py
++ * (npc_talk_only), so the heap check counts the same bytes.
++ * 223 Arena lobby after the ending: Crabmon (284), his records board.
++ * 209 Treasure Hunt: Divermon (304), his sea expedition.
++ */
++const int16_t NPC_TALK_ONLY[] = {
++	223, 284,
++	209, 304,
++	-1
++};
++#define TALK_ONLY_FIRST_DROPPED	34	/* 32 and 33 (a gesture, the battle idle) stay */
++
++extern int8_t GAME_STATE;
++
++static int32_t isTalkOnly(int32_t type)
++{
++	const int16_t *p;
++
++	if (GAME_STATE != 0) {	/* a cup (5) loads its opponents on the same screen: they fight */
++		return 0;
++	}
++	for (p = NPC_TALK_ONLY; p[0] >= 0; p += 2) {
++		if ((p[0] == CURRENT_SCREEN) && (p[1] == type)) {
++			return 1;
++		}
++	}
++	return 0;
++}
++
+ void free3(void *ptr);
+ 
+ static void copyDown16(uint16_t *dst, uint16_t *src, int32_t n)
+@@ -108,6 +144,7 @@ int32_t compactNpcModel(int32_t type, uint8_t *mmd, int32_t size)
+ 	int16_t *anim0;
+ 	int16_t *stub;
+ 	uint32_t mask;
++	int32_t talkOnly;
+ 
+ 	if ((type < 0) || (type >= SPECIES_COUNT)) {
+ 		return size;
+@@ -116,6 +153,7 @@ int32_t compactNpcModel(int32_t type, uint8_t *mmd, int32_t size)
+ 	i = npcSpeciesType(type, 1);
+ 	mask = i < NUM_ORIGINAL_DIGIMON
+ 		? NPC_ANIM_KEEP_MASKS[NPC_ANIM_KEEP_INDEX[i]] : NPC_ANIM_IMPORT_KEEP;
++	talkOnly = isTalkOnly(type);
+ 	tab = (uint32_t *)(mmd + ((uint32_t *)mmd)[1]);
+ 	animBytes = size - ((uint32_t *)mmd)[1];
+ 
+@@ -138,6 +176,9 @@ int32_t compactNpcModel(int32_t type, uint8_t *mmd, int32_t size)
+ 			continue;
+ 		}
+ 		isKept = ((mask >> (i & 31)) | (i >> 5)) & 1;	/* i < 64 */
++		if (talkOnly && (i >= TALK_ONLY_FIRST_DROPPED)) {
++			isKept = 0;
++		}
+ 		for (j = 0; (j < ns) && (starts[j] != o); j++);
+ 		if (j == ns) {
+ 			for (k = ns++; (k > 0) && (starts[k - 1] > o); k--) {
+-- 
+2.55.0
+

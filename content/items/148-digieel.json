@@ -1,0 +1,13 @@
+{
+  "id": 148,
+  "name": "Digieel",
+  "value": 800,
+  "meritValue": 0,
+  "sortingValue": 2,
+  "itemColor": 0,
+  "droppable": 1,
+  "flags": 0,
+  "effect": {
+    "energy": 24
+  }
+}

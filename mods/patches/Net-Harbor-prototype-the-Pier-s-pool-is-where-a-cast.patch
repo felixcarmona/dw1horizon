@@ -1,0 +1,30 @@
+From 8f6bb2163c58774be637a672b45c1ff971bdaadb Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 26 Dec 2026 22:41:01 +0000
+Subject: [PATCH 1/2] Net Harbor prototype: the Pier's pool is where a cast
+ from the quay lands (the width of the picture, 835..2220 units north of the
+ edge)
+
+---
+ src/fish/fish.c | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/src/fish/fish.c b/src/fish/fish.c
+index aff22391..db028f61 100644
+--- a/src/fish/fish.c
++++ b/src/fish/fish.c
+@@ -4764,7 +4764,10 @@ void FISH_unloadModel(TMDFileLoadingData *model)
+  * (Digisardine, Digimackerel, Digituna, Digisquid, Digipuffer, Digimarlin); a fish comes to the float only with its bait (sardine and
+  * squid: any; mackerel: a Digisardine; tuna: a Digimackerel; puffer: a Digisardine; marlin: a Digituna). The fish table
+  * and the bait ladder are FISH_PIER_KINDS and FISH_PIER_BITE in src/main/fish.c. Seadramon never comes (both times 9999). */
+-DVECTOR FISH_PIER_POINTS[4] = { { -130, -60 }, { 130, -60 }, { 130, -16 }, { -130, -16 } };
++/* A cast from the edge of the quay lands 1560..2400 units north of the Tamer (power 5..20), straight ahead, and a screen row y is
++ * about 20 - 8.15 * y units north of it: the pool is the width of the picture (x +-380, about +-1600 units; the Dock's arrival
++ * is inside that) and rows -270..-100 (about 835..2220 units north of the edge). */
++DVECTOR FISH_PIER_POINTS[4] = { { -380, -270 }, { 380, -270 }, { 380, -100 }, { -380, -100 } };
+ 
+ FishingSpot FISH_PIER_SPOTS[6] = { /* one per kind: its share of the pool */
+ 	{ 36, 0, 0, 0, 0x000000ff, FISH_PIER_POINTS, 4, 0, 0, 0 },
+-- 
+2.55.0
+

@@ -32,7 +32,7 @@ DESCRIPTION = 'New map geometry and backgrounds'
 AFTER = ()
 FACTS = False
 MOD_BUILD = True          # built by the story mod's build.sh into build/NAME-maps, not by build-full.sh's step 0
-RECIPE = 'tools/derive/recipes/everything.json'
+RECIPE = os.environ.get('DERIVE_MAPS_RECIPE') or 'tools/derive/recipes/everything.json'   # (the net-harbor prototype's build.sh names its own)
 # recipes that take the screens to make after their arguments (one process each in --jobs): {script: the arguments
 # their recipe line leaves to the default, put before the screens}
 SPLIT = {}

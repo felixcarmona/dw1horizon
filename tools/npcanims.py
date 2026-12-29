@@ -157,10 +157,14 @@ def audit(dg, maphead):
 _keep_cache = None
 
 
+TALK_ONLY_FIRST_DROPPED = 34     # npc_anim_trim.c: a talk-only NPC keeps slots 32 and 33, drops 34 and up
+
+
 @functools.lru_cache(None)
-def trimmed_size(t):
+def trimmed_size(t, talk_only=False):
     """Bytes NPC model type t keeps after trimNpcModel (npc_anim_trim.c): the file minus the
-    dropped animations plus the one-frame stub; the file size if it is not worth it."""
+    dropped animations plus the one-frame stub; the file size if it is not worth it.
+    talk_only: the type is in NPC_TALK_ONLY for the screen, so slots 34 and up go too."""
     global _keep_cache
     if t >= NUM_TYPES: return mb.mmd_size(t)
     try: d = mb.model_data(t)
@@ -171,6 +175,8 @@ def trimmed_size(t):
     # An older executable has no shared mask and leaves imported types whole.
     if target and t >= len(target): return len(d)
     keep = target[t] if target else _keep_cache[t]
+    if talk_only:
+        keep = [slot for slot in keep if slot < TALK_ONLY_FIRST_DROPPED]
     return compacted_size(d, mb.model_bones(t), keep)
 
 

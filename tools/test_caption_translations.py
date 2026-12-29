@@ -11,8 +11,9 @@ from tools.localize import captions
 
 class CaptionTranslations(unittest.TestCase):
     def test_complete_inventory(self):
-        # Every native caption slot is translated in every language; no story-mod screens remain to carry extended ones.
-        self.assertEqual(captions.audit(), 0)
+        # Every native caption slot and every extended screen (the Net Harbor's nine) is translated in every language.
+        extended = len(list((captions.ROOT / 'story/mods').glob('*/screens/*.json')))
+        self.assertEqual(captions.audit(), extended)
 
     def test_missing_translation_stops_build(self):
         record = {302: {'id': 302, 'caption': 'The Shaft'}}
