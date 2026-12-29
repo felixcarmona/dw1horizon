@@ -10,7 +10,12 @@ Shellmon is recruited on Great Canyon 127, by his original talk, but only once t
 there before. The route is: beat Ogremon, ride the canyon lift up, hear the plea on bridge 39, ride the fortress lift
 down, break the Motor, then talk to Shellmon on 127. Breaking the Motor does not recruit him on the spot. Choosing
 "Leave it" changes nothing: the choice is offered again every time the tamer comes down the lift, until the Motor
-breaks. The base's maphead still spawns him once the plea is heard and the lift ridden back; `arcs/challenges/shellmon.py` takes
+breaks. Every way up reaches him, once the Motor is broken and the plea heard: the fortress lift up (room 48) and the canyon lift
+Roof, 366, "Down 2" both leave flag 180 set and 181 clear, where the original sends 37's east edge to bridge 39 and leaves
+him a far decoration with no talk. In that state (`root1`, plea heard, not recruited) `arcs/canyon/shellmon-way.py` sends
+the edge to 127 and sets 181, so the base maphead stands him there. Before the Motor and after the recruit the edge is
+the original's. Freezeland 88's similar branch is left alone: 37 always offers the way.
+The base's maphead still spawns him once the plea is heard and the lift ridden back; `arcs/challenges/shellmon.py` takes
 him away as 127 opens while `root1` is not set. The tamer adds one short reminder, in all eight languages, that the
 fortress's other lift still reaches the canyon top.
 
