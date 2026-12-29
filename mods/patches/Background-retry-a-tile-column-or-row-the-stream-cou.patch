@@ -1,4 +1,4 @@
-From 0b14838610c11d1ef97e8a2f2302ae442118691e Mon Sep 17 00:00:00 2001
+From 944df7429d4b39e2aec23c1b808f92753f3685ca Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Tue, 29 Dec 2026 14:33:09 +0000
 Subject: [PATCH] Background: retry a tile column or row the stream could not
@@ -6,12 +6,12 @@ Subject: [PATCH] Background: retry a tile column or row the stream could not
 
 Leaving a shop and walking at once could leave one 128-pixel background column showing another column's picture until the screen reloaded. The arrival's whole-window upload empties the tile ring, and a window shift may only reopen it while GAME_STATE is 0 and the read queue is idle. While the queue was busy tfsLoadTile returned without uploading, yet updateTileColumn and updateTileRow still moved PREV_TILE_X/Y to the new window, so the shift was never retried and the cell kept the old column (tile columns n and n+4 share a cell).
 
-updateTileRow and updateTileColumn now ask tfsCanUpload() (ring open, or reopenable) before a band; when it is no, they return without advancing PREV_TILE_X/Y and handleTileUpdate repeats the band on the next tick. Row and column are decided independently. Nothing waits: during a long event the picture can stay stale, and it heals once the ring may be reopened. Whole-window uploads and the battle path are unchanged.
+updateTileRow and updateTileColumn now ask tfsCanUpload() (ring open, or reopenable) before a band and return without touching PREV_TILE_X/Y when it is no; handleTileUpdate repeats the band on the next tick. PREV_TILE_X/Y now moves one tile per band uploaded, so it always names the window VRAM holds: while uploads were refused the camera kept scrolling, and a gap of two or more tiles is closed one band per tick instead of being marked done after one band. Row and column are decided independently. Nothing waits: during a long event the picture can stay stale, and it heals once the ring may be reopened. Whole-window uploads and the battle path are unchanged.
 ---
- include/dw/tfs_stream.h | 1 +
- src/main/map.c          | 6 ++++++
- src/main/tfs_stream.c   | 7 +++++++
- 3 files changed, 14 insertions(+)
+ include/dw/tfs_stream.h |  1 +
+ src/main/map.c          | 28 ++++++++++++++++++++++++++++
+ src/main/tfs_stream.c   |  7 +++++++
+ 3 files changed, 36 insertions(+)
 
 diff --git a/include/dw/tfs_stream.h b/include/dw/tfs_stream.h
 index e9568669..16deca5a 100644
@@ -26,25 +26,54 @@ index e9568669..16deca5a 100644
  
  #endif
 diff --git a/src/main/map.c b/src/main/map.c
-index 019ef2f8..a24d1606 100644
+index 019ef2f8..3e509f5a 100644
 --- a/src/main/map.c
 +++ b/src/main/map.c
-@@ -5923,6 +5923,9 @@ void updateTileRow(bottom)
+@@ -5906,6 +5906,22 @@ void setCameraFollowPlayer(void)
+ 	CAMERA_FOLLOW_PLAYER = 1;
+ }
+ 
++/* MOD: a band the stream refused leaves PREV_TILE_X/Y behind while the camera goes on. One band cannot close a gap of
++ * more than one tile: upload the whole window, as a forced upload does, and catch up. */
++static int32_t tileGapTooBig(void)
++{
++	int32_t dx = MAP_TILE_X - PREV_TILE_X;
++	int32_t dy = MAP_TILE_Y - PREV_TILE_Y;
++
++	if (dx > 1 || dx < -1 || dy > 1 || dy < -1) {
++		uploadMapTileImages(MAP_TILE_DATA.tiles, MAP_TILE_X + ((long)MAP_TILE_Y * MAP_TILE_DATA.width));
++		PREV_TILE_X = MAP_TILE_X;
++		PREV_TILE_Y = MAP_TILE_Y;
++		return 1;
++	}
++	return 0;
++}
++
+ // clang-format off
+ void updateTileRow(bottom)
+ 	int8_t bottom;
+@@ -5923,6 +5939,12 @@ void updateTileRow(bottom)
  	}
  
  	if (MAP_TILE_Y != PREV_TILE_Y) {
 +		if (!tfsCanUpload()) {
 +			return;	/* MOD: retry next tick; do not mark the band uploaded */
 +		}
++		if (tileGapTooBig()) {
++			return;
++		}
  		/* A held band can catch up while the camera is stationary or reversing. */
  		bottom = MAP_TILE_Y > PREV_TILE_Y;
  		base = MAP_TILE_X + ((long)MAP_TILE_Y * MAP_TILE_DATA.width);
-@@ -5967,6 +5970,9 @@ void updateTileColumn(right)
+@@ -5967,6 +5989,12 @@ void updateTileColumn(right)
  	int32_t i;
  
  	if (MAP_TILE_X != PREV_TILE_X) {
 +		if (!tfsCanUpload()) {
 +			return;	/* MOD: retry next tick; do not mark the band uploaded */
++		}
++		if (tileGapTooBig()) {
++			return;
 +		}
  		right = MAP_TILE_X > PREV_TILE_X;
  		base = MAP_TILE_X + ((long)MAP_TILE_Y * MAP_TILE_DATA.width);

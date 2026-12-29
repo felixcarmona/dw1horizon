@@ -486,7 +486,8 @@ tiles about to enter the window.
   column, yet `updateTileColumn`/`updateTileRow` moved `PREV_TILE_X/Y` on and the cell kept the old column's picture
   (tile columns n and n+4 share a cell) until the screen reloaded. Both now return before moving `PREV_TILE_X/Y` when the
   ring is neither open nor reopenable, and `handleTileUpdate` asks again on the next tick (row and column are decided
-  separately; a jump of several tiles still uploads one band, as the original). Nothing waits: during a long event the
+  separately). The camera keeps scrolling meanwhile, so when `PREV_TILE_X/Y` has fallen more than one tile behind,
+  one band cannot close the gap: `tileGapTooBig` uploads the whole window and catches `PREV_TILE_X/Y` up. Nothing waits: during a long event the
   picture can stay stale, and it heals once the ring may be reopened. `refused` grows by one per tick of waiting.
 - **Palettes are copied out** (patch 0159): the time of day reloads the map palettes whenever the hour changes, possibly
   long after something was staged over the header (a sound bank, a music font change). Each header read
