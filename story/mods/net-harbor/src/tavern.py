@@ -93,9 +93,14 @@ def octomon_after():
 # The party: the anchor is back on the wall (talking to either of them)
 def party():
     octomon.say("At last I've got something to put in the pot!")
+    # the camera pans up to the wall (the anchor is at picture x 104..171, y 58..145, off screen from the door) and back
+    camera.to(-991, 853, speed=20)
+    camera.arrived()
     anchor_picture()
     hookmon.say("Look at the wall! LOOK at it!")
     narrator.say("The anchor hangs in its place again.")
+    camera.on(tamer, speed=10)
+    camera.arrived()
     hookmon.say("A captain pays his debts. And my boat is your boat.")
     give(bits=5000)
     give(Item.AbyssScale)
