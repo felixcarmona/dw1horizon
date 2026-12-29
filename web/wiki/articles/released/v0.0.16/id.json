@@ -317,6 +317,38 @@
       2
     ]
   },
+  "recruit-faq": {
+    "title": "Rekrut yang sering ditanyakan pemain",
+    "summary": "Syarat tersembunyi dari enam rekrut yang mudah terlewat, dan hadiah dari para tamu cuaca.",
+    "headings": [
+      "Baca ini dulu",
+      "Penyelamatan di salju",
+      "Satu malam di danau",
+      "Satu malam di rumah besar",
+      "Satu malam di rumah mainan",
+      "Harta di pasir",
+      "Pengawas di ngarai",
+      "Tamu cuaca"
+    ],
+    "paragraphs": [
+      "Ini adalah rekrut yang paling sering ditanyakan pemain. Syarat masing-masing disembunyikan: buka hanya yang kamu mau. Waktu mengikuti jam permainan. Daftar lengkap rekrut dan tempat mereka menunggu ada di «Kota File dan merekrut penduduk».",
+      "Frigimon. Penyelamatan dimulai saat partnermu sakit dan kamu menginjak area pemicu di salah satu layar Negeri Beku. Ini hanya terjadi jika partner berada dalam wujud yang tidak tahan dingin: Agumon, Greymon, Tyrannomon, Meramon, Monochromon, Botamon, Koromon, Punimon, Tsunomon, Poyomon, Tokomon, Yuramon, Kunemon, Kabuterimon, Kuwagamon, Tanemon atau Birdramon. Penyakitnya boleh dari penyebab apa pun: Daging Basi membuat partner sakit pada 30% kejadian saat dimakan. Cedera baru dihitung saat berubah menjadi sakit. Jangan biarkan partner sakit lama-lama: setelah 12 jam ia kehilangan satu nyawa. Adegan ini terjadi sekali per data simpanan. Setelah itu, ubah partnermu ke wujud mana pun yang tidak ada dalam daftar itu, kembali ke Frigimon di Negeri Beku dan ajak bicara: ia bergabung dengan kota, tanpa pertarungan.",
+      "Tapirmon. Di Danau Mata Naga, ia hanya mengigau saat malam (20:00–04:59). Ajak bicara sekali pada malam hari, lalu kembali pada siang hari dan ajak bicara lagi: ia bergabung dengan kota, tanpa pertarungan. Datang siang hari sebelum bicara malam tidak akan menemukan siapa pun.",
+      "Phantomon. Ia menunggu di Rumah Besar Grey Lord, di galeri tempat para Soulmon biasanya berada, hanya pukul 20:00 sampai 23:59, dan tidak ada Soulmon di sana selama ia menunggu. Rumah besar itu terbuka untuk partner Virus, atau setelah Myotismon bebas. Ajak bicara dan menangkan pertarungan; tidak bisa kabur.",
+      "Pumpkinmon. Ia menunggu di aula Istana Mainan hanya pukul 20:00 sampai 23:59, setelah Istana Mainan terbuka. Ajak bicara dan menangkan pertarungan; tidak bisa kabur.",
+      "Armadillomon. Ia ada di Wilayah Speedy Purba hanya saat badai pasir bertiup di sana, dan opsi CUACA harus ON (bawaannya ON). Ajak bicara dan menangkan pertarungan; tidak bisa kabur. Cuaca diundi ulang setiap empat jam permainan (pukul 0, 4, 8, 12, 16 dan 20), dan layar mempertahankan cuacanya jika kamu keluar lalu kembali, jadi tunggu blok berikutnya, jangan keluar-masuk. Di sana badai pasir datang pada kira-kira satu dari empat blok, siang atau malam. Setelah bergabung, ia tidak menunggu di sana lagi.",
+      "Hawkmon. Dua hal harus terjadi dulu: Birdramon sudah bergabung dengan kota, dan kamu sudah membaca papan Shell News di File City, yang edisi tentang penjaga sendirian di tebing ngarai memulai semuanya. Lalu pergi ke Pintu Ngarai Besar antara pukul 05:00 dan 07:59, ajak bicara Hawkmon dan pilih «Butuh penjaga». Tidak ada pertarungan. Jika kamu menjawab sebaliknya, ia tetap di sana dan kamu bisa bertanya lagi di pagi lain.",
+      "Enam Digimon hanya muncul pada satu jenis cuaca, jadi CUACA harus ON: Crabmon saat hujan, Thundermon saat badai petir, Ankylomon saat badai pasir, Sorcermon saat badai salju, Kyukimon saat berkabut dan Solarmon saat gelombang panas. Mereka bukan rekrut: kamu melawan mereka seperti Digimon liar dan mereka tidak pernah bergabung dengan kota. Setiap kemenangan punya peluang 25% memberi item: Buah Tenaga (Crabmon), Daun Cepat (Thundermon), Ubi Otot (Ankylomon), Es Tenaga (Sorcermon), Beri Tenang (Kyukimon) atau Buah Bijak (Solarmon). Kamu mendapat paling banyak satu item seperti ini per hari permainan, untuk keenamnya sekaligus. Kemenangan tanpa item membiarkan hari itu tetap terbuka, begitu juga tas penuh yang tidak memberi apa-apa."
+    ],
+    "spoiler_paragraphs": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
   "shops": {
     "title": "Toko, mesin, dan temuan harian",
     "summary": "Dari mana Bit dan item berasal, dan layanan kecil di sekitar pulau.",

@@ -317,6 +317,38 @@
       2
     ]
   },
+  "recruit-faq": {
+    "title": "Le reclute di cui chiedono i giocatori",
+    "summary": "Le condizioni, nascoste, di sei reclute facili da perdere e cosa danno i visitatori del meteo.",
+    "headings": [
+      "Leggi prima questo",
+      "Salvataggio nella neve",
+      "Una notte al lago",
+      "Una notte nella villa",
+      "Una notte nella casa dei giocattoli",
+      "Tesoro nella sabbia",
+      "Una vedetta sul canyon",
+      "Visitatori del meteo"
+    ],
+    "paragraphs": [
+      "Queste sono le reclute su cui i giocatori fanno più domande. Le condizioni di ciascuna sono nascoste: apri solo quelle che vuoi. Gli orari sono quelli dell’orologio del gioco. L’elenco completo delle reclute e di dove aspettano è in «File City e i residenti».",
+      "Frigimon. Il salvataggio inizia quando il tuo partner è malato e calpesti un’area di attivazione in una delle schermate di Terra gelata. Parte solo se il partner ha una forma che non sopporta il freddo: Agumon, Greymon, Tyrannomon, Meramon, Monochromon, Botamon, Koromon, Punimon, Tsunomon, Poyomon, Tokomon, Yuramon, Kunemon, Kabuterimon, Kuwagamon, Tanemon o Birdramon. La malattia può avere qualsiasi causa: la Carne ammuffita fa ammalare il partner nel 30% dei casi in cui la mangia. Una ferita conta solo quando diventa malattia. Non lasciare il partner malato a lungo: dopo 12 ore perde una vita. La scena avviene una volta per salvataggio. Poi trasforma il partner in una forma che non sia in quell’elenco, torna da Frigimon a Terra gelata e parlagli: si unisce alla città, senza combattimento.",
+      "Tapirmon. Al Lago Occhio di Drago parla nel sonno solo di notte (20:00–04:59). Parlagli una volta di notte, torna di giorno e parlagli ancora: si unisce alla città, senza combattimento. Una visita di giorno prima del discorso notturno non trova nessuno.",
+      "Phantomon. Aspetta nella Villa del Signore Grigio, nella galleria dove di solito stanno i Soulmon, solo dalle 20:00 alle 23:59, e mentre aspetta non c’è nessun Soulmon. La villa si apre con un partner Virus o quando Myotismon è libero. Parlagli e vinci il combattimento; non si può scappare.",
+      "Pumpkinmon. Aspetta nel salone della Villa dei giocattoli solo dalle 20:00 alle 23:59, a villa già aperta. Parlagli e vinci il combattimento; non si può scappare.",
+      "Armadillomon. Si trova nell’Antica zona veloce solo mentre vi soffia una tempesta di sabbia, e l’opzione METEO deve essere su ON (lo è per impostazione predefinita). Parlagli e vinci il combattimento; non si può scappare. Il meteo viene estratto di nuovo ogni quattro ore di gioco (alle 0, 4, 8, 12, 16 e 20) e una schermata mantiene lo stesso meteo se esci e rientri: aspetta quindi il blocco successivo invece di entrare e uscire. Qui la tempesta di sabbia arriva in circa un blocco su quattro, di giorno o di notte. Dopo che si è unito, non aspetta più lì.",
+      "Hawkmon. Prima devono succedere due cose: Birdramon si è unito alla città e hai letto la bacheca Shell News di File City, il cui numero su una vedetta solitaria sulla sporgenza del canyon dà il via a tutto. Poi vai all’Ingresso Gran Canyon tra le 05:00 e le 07:59, parla con Hawkmon e scegli «Le serve una vedetta». Non c’è combattimento. Se rispondi nell’altro modo, resta lì e puoi chiederglielo di nuovo un’altra mattina.",
+      "Sei Digimon compaiono solo con un certo meteo, quindi METEO deve essere su ON: Crabmon con la pioggia, Thundermon con il temporale, Ankylomon con la tempesta di sabbia, Sorcermon con la bufera di neve, Kyukimon con la nebbia e Solarmon con l’ondata di caldo. Non sono reclute: li affronti come Digimon selvatici e non si uniscono mai alla città. Ogni vittoria ha il 25% di probabilità di dare un oggetto: Frutto forza (Crabmon), Foglia veloce (Thundermon), Patata forzuta (Ankylomon), Ghiaccio forza (Sorcermon), Bacca calma (Kyukimon) o Frutto saggio (Solarmon). Ricevi al massimo uno di questi oggetti al giorno di gioco, per tutti e sei insieme. Una vittoria senza oggetto lascia aperto il giorno, e lo stesso vale per uno zaino pieno, che non dà nulla."
+    ],
+    "spoiler_paragraphs": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
   "shops": {
     "title": "Negozi, distributori e oggetti giornalieri",
     "summary": "Da dove arrivano bit e oggetti, e i piccoli servizi sull’isola.",

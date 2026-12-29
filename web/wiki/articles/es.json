@@ -317,6 +317,38 @@
       2
     ]
   },
+  "recruit-faq": {
+    "title": "Reclutas por los que preguntan los jugadores",
+    "summary": "Las condiciones, ocultas, de seis reclutas fáciles de pasar por alto, y lo que dan los visitantes del clima.",
+    "headings": [
+      "Lee esto primero",
+      "Rescate en la nieve",
+      "Una noche en el lago",
+      "Una noche en la mansión",
+      "Una noche en la casa de juguetes",
+      "Tesoro en la arena",
+      "Un vigía en el cañón",
+      "Visitantes del clima"
+    ],
+    "paragraphs": [
+      "Estos son los reclutas por los que más preguntan los jugadores. Las condiciones de cada uno están ocultas: abre solo las que quieras. Las horas son las del reloj del juego. La lista completa de reclutas y dónde esperan está en «Ciudad File y sus habitantes».",
+      "Frigimon. El rescate empieza cuando tu compañero está enfermo y pisas una zona de activación de una de las pantallas de Tierra Helada. Solo se activa si tu compañero tiene una forma que no soporta el frío: Agumon, Greymon, Tyrannomon, Meramon, Monochromon, Botamon, Koromon, Punimon, Tsunomon, Poyomon, Tokomon, Yuramon, Kunemon, Kabuterimon, Kuwagamon, Tanemon o Birdramon. La enfermedad puede tener cualquier causa: la Carne mohosa enferma al compañero el 30 % de las veces que la come. Una herida no cuenta hasta que se convierte en enfermedad. No dejes enfermo al compañero mucho tiempo: a las 12 horas pierde una vida. La escena ocurre una vez por partida. Después, cambia a tu compañero a cualquier forma que no esté en esa lista, vuelve con Frigimon a Tierra Helada y habla con él: se une a la ciudad, sin combate.",
+      "Tapirmon. En Lago del Ojo del Dragón solo habla en sueños por la noche (20:00–04:59). Háblale una vez de noche, vuelve de día y háblale de nuevo: se une a la ciudad, sin combate. Si vas de día antes de hablarle de noche, no hay nadie.",
+      "Phantomon. Espera en Mansión de Grey Lord, en la galería donde suelen estar los Soulmon, solo de 20:00 a 23:59, y mientras espera no hay ningún Soulmon. La mansión se abre con un compañero Virus o cuando Myotismon ya es libre. Habla con él y gana el combate; no se puede huir.",
+      "Pumpkinmon. Espera en el vestíbulo de la Mansión de Juguete solo de 20:00 a 23:59, cuando la Mansión de Juguete ya está abierta. Habla con él y gana el combate; no se puede huir.",
+      "Armadillomon. Está en la Zona Rápida Prehistórica solo mientras sopla una tormenta de arena allí, y la opción CLIMA debe estar en ON (lo está por defecto). Habla con él y gana el combate; no se puede huir. El clima se sortea de nuevo cada cuatro horas de juego (a las 0, 4, 8, 12, 16 y 20), y una pantalla conserva su clima si sales y vuelves, así que espera al siguiente bloque en lugar de entrar y salir. Allí hay tormenta de arena en uno de cada cuatro bloques, de día o de noche. Cuando se ha unido, ya no espera allí.",
+      "Hawkmon. Antes deben pasar dos cosas: Birdramon se ha unido a la ciudad y has leído el tablón de Shell News de File City, cuyo número sobre un vigía solitario en la cornisa del cañón lo pone en marcha. Entonces ve a la Entrada al Gran Cañón entre las 05:00 y las 07:59, habla con Hawkmon y elige «Le hace falta un vigía». No hay combate. Si respondes lo contrario, se queda y puedes preguntarle otra mañana.",
+      "Seis Digimon aparecen solo con un tipo de clima, así que CLIMA debe estar en ON: Crabmon con lluvia, Thundermon con tormenta, Ankylomon con tormenta de arena, Sorcermon con ventisca, Kyukimon con niebla y Solarmon con ola de calor. No son reclutas: los combates como a cualquier Digimon salvaje y nunca se unen a la ciudad. Cada victoria tiene un 25 % de dar un objeto: Fruta poder (Crabmon), Hoja veloz (Thundermon), Boniato forzudo (Ankylomon), Hielo poder (Sorcermon), Baya calma (Kyukimon) o Fruta sabia (Solarmon). Solo recibes uno de estos objetos por día de juego, entre los seis juntos. Una victoria sin objeto deja el día abierto, y también una mochila llena, que no da nada."
+    ],
+    "spoiler_paragraphs": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
   "shops": {
     "title": "Tiendas, máquinas y hallazgos diarios",
     "summary": "De dónde salen los bits y los objetos, y los pequeños servicios de la isla.",

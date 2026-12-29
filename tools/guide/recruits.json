@@ -1249,8 +1249,8 @@
     "screens": [
       6
     ],
-    "method": "Talk twice to wake it.",
-    "when": "Any time.",
+    "method": "Talk to it at night, then talk to it again in the daytime.",
+    "when": "First talk at night (20:00–04:59); the second talk any time of the day.",
     "service": "Market Shed shop",
     "npc_source": [
       "story/mods/what-the-island-forgot/arcs/residents/tapirmon.py",

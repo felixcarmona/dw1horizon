@@ -317,6 +317,38 @@
       2
     ]
   },
+  "recruit-faq": {
+    "title": "Recruits players ask about",
+    "summary": "Folded conditions for six recruits that are easy to miss, and what the weather visitors give.",
+    "headings": [
+      "Read this first",
+      "Rescue in the snow",
+      "A night at the lake",
+      "A night in the mansion",
+      "A night in the toy house",
+      "Treasure in the sand",
+      "A watcher on the canyon",
+      "Weather visitors"
+    ],
+    "paragraphs": [
+      "These are the recruits players ask about most. Each one’s conditions are folded, so open only the ones you want. Times are on the game clock. The full list of recruits and where they wait is in File City and recruiting residents.",
+      "Frigimon. The rescue begins when your partner is sick and you walk onto a trigger area on one of the Freezeland screens. It starts only for a partner in a form that cannot stand the cold: Agumon, Greymon, Tyrannomon, Meramon, Monochromon, Botamon, Koromon, Punimon, Tsunomon, Poyomon, Tokomon, Yuramon, Kunemon, Kabuterimon, Kuwagamon, Tanemon or Birdramon. The sickness can have any cause: Moldy Meat makes a partner sick 30% of the times it is eaten. An injury does not count until it turns into sickness. Do not leave a partner sick for long: after 12 hours it loses a life. The scene plays once per save. Afterwards, change your partner into any form that is not on that list, go back to Frigimon in Freezeland and talk to it: it joins the city, with no fight.",
+      "Tapirmon. At Dragon Eye Lake it only sleep-talks at night (20:00–04:59). Talk to it once at night, then come back in the daytime and talk to it again: it joins the city, with no fight. A daytime visit before the night talk finds nobody there.",
+      "Phantomon. It waits in Grey Lord’s Mansion, in the gallery where the Soulmon usually are, only from 20:00 to 23:59, and no Soulmon is there while it waits. The mansion opens for a Virus partner, or once Myotismon is free. Talk to it and win the fight; you cannot escape from it.",
+      "Pumpkinmon. It waits in the hall of the Toy Mansion only from 20:00 to 23:59, once the Toy Mansion is open. Talk to it and win the fight; you cannot escape from it.",
+      "Armadillomon. It is in the Ancient Speedy Region only while a sandstorm is blowing there, and the WEATHER option must be ON (it is by default). Talk to it and win the fight; you cannot escape from it. Weather is drawn again every four game hours (at 0, 4, 8, 12, 16 and 20 o’clock), and a screen keeps the same weather if you leave and come back, so wait for the next block instead of stepping in and out. A sandstorm comes in about one block in four there, day or night. Once it has joined, it no longer waits there.",
+      "Hawkmon. Two things must happen first: Birdramon has joined the city, and you have read the Shell News board in File City, whose issue about a lone lookout on the canyon ledge sets this up. Then go to Great Canyon Entrance between 05:00 and 07:59, talk to Hawkmon and choose “It needs a lookout”. There is no fight. If you answer the other way, it stays and you can ask again on another morning.",
+      "Six Digimon appear only in one kind of weather, so WEATHER must be ON: Crabmon in rain, Thundermon in a storm, Ankylomon in a sandstorm, Sorcermon in a blizzard, Kyukimon in mist and Solarmon in a heat wave. They are not recruits: you fight them like wild Digimon and they never join the city. Each win has a 25% chance of giving an item: Power Fruit (Crabmon), Speed Leaf (Thundermon), Muscle Yam (Ankylomon), Power Ice (Sorcermon), Calm Berry (Kyukimon) or Sage Fruit (Solarmon). You get at most one such item per game day, from all six together. A win that drops nothing leaves the day open, and so does a full bag, which gives nothing."
+    ],
+    "spoiler_paragraphs": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
   "shops": {
     "title": "Shops, machines and daily finds",
     "summary": "Where bits and items come from, and the small services around the island.",
