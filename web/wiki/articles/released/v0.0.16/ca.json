@@ -317,6 +317,38 @@
       2
     ]
   },
+  "recruit-faq": {
+    "title": "Reclutes sobre les quals pregunten els jugadors",
+    "summary": "Les condicions, amagades, de sis reclutes fàcils de perdre i el que donen els visitants del clima.",
+    "headings": [
+      "Llegeix això primer",
+      "Rescat a la neu",
+      "Una nit al llac",
+      "Una nit a la mansió",
+      "Una nit a la casa de les joguines",
+      "Tresor a la sorra",
+      "Un vigia al canyó",
+      "Visitants del clima"
+    ],
+    "paragraphs": [
+      "Aquestes són les reclutes sobre les quals els jugadors pregunten més. Les condicions de cadascuna són amagades: obre només les que vulguis. Les hores són les del rellotge del joc. La llista completa de reclutes i d’on esperen és a «File City i els habitants».",
+      "Frigimon. El rescat comença quan el teu company està malalt i trepitges una zona d’activació d’una de les pantalles de Terra gelada. Només s’activa si el company té una forma que no suporta el fred: Agumon, Greymon, Tyrannomon, Meramon, Monochromon, Botamon, Koromon, Punimon, Tsunomon, Poyomon, Tokomon, Yuramon, Kunemon, Kabuterimon, Kuwagamon, Tanemon o Birdramon. La malaltia pot tenir qualsevol causa: la Carn florida posa malalt el company el 30 % de les vegades que se la menja. Una ferida no compta fins que es converteix en malaltia. No deixis el company malalt gaire estona: a les 12 hores perd una vida. L’escena passa una vegada per partida. Després, canvia el company a qualsevol forma que no sigui a aquesta llista, torna amb Frigimon a Terra gelada i parla-hi: s’uneix a la ciutat, sense combat.",
+      "Tapirmon. Al Llac Ull de Drac només parla en somnis de nit (20:00–04:59). Parla-hi una vegada de nit, torna de dia i parla-hi de nou: s’uneix a la ciutat, sense combat. Una visita de dia abans de parlar-hi de nit no hi troba ningú.",
+      "Phantomon. Espera a la Mansió del Senyor Gris, a la galeria on solen ser els Soulmon, només de 20:00 a 23:59, i mentre espera no hi ha cap Soulmon. La mansió s’obre amb un company Virus o quan Myotismon ja és lliure. Parla-hi i guanya el combat; no es pot fugir.",
+      "Pumpkinmon. Espera al vestíbul de la Mansió de les joguines només de 20:00 a 23:59, quan la Mansió de les joguines ja és oberta. Parla-hi i guanya el combat; no es pot fugir.",
+      "Armadillomon. És a la Regió ràpida antiga només mentre hi bufa una tempesta de sorra, i l’opció CLIMA ha d’estar en ON (ho està per defecte). Parla-hi i guanya el combat; no es pot fugir. El clima es torna a sortejar cada quatre hores de joc (a les 0, 4, 8, 12, 16 i 20) i una pantalla conserva el seu clima si surts i tornes; per tant, espera el bloc següent en lloc d’entrar i sortir. Allà la tempesta de sorra arriba en un de cada quatre blocs, de dia o de nit. Quan s’ha unit, ja no hi espera.",
+      "Hawkmon. Abans han de passar dues coses: Birdramon s’ha unit a la ciutat i has llegit el tauler de Shell News de File City, el número del qual sobre un vigia solitari a la cornisa del canyó ho posa en marxa. Aleshores ves a l’Entrada del Gran Canyó entre les 05:00 i les 07:59, parla amb Hawkmon i tria «Li cal un vigia». No hi ha combat. Si respons el contrari, es queda i el pots tornar a preguntar un altre matí.",
+      "Sis Digimon apareixen només amb un tipus de clima, així que CLIMA ha d’estar en ON: Crabmon amb pluja, Thundermon amb tempesta, Ankylomon amb tempesta de sorra, Sorcermon amb ventada de neu, Kyukimon amb boira i Solarmon amb onada de calor. No són reclutes: els combats com a qualsevol Digimon salvatge i mai s’uneixen a la ciutat. Cada victòria té un 25 % de donar un objecte: Fruita poder (Crabmon), Fulla veloç (Thundermon), Moniato forçut (Ankylomon), Gel poder (Sorcermon), Baia calma (Kyukimon) o Fruita sàvia (Solarmon). Només reps un d’aquests objectes per dia de joc, entre els sis junts. Una victòria sense objecte deixa el dia obert, i el mateix passa amb una motxilla plena, que no dona res."
+    ],
+    "spoiler_paragraphs": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
   "shops": {
     "title": "Botigues, màquines i troballes diàries",
     "summary": "D’on surten els bits i els objectes, i els petits serveis de l’illa.",

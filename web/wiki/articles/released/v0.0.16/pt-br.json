@@ -317,6 +317,38 @@
       2
     ]
   },
+  "recruit-faq": {
+    "title": "Recrutas sobre os quais os jogadores perguntam",
+    "summary": "As condições, ocultas, de seis recrutas fáceis de perder e o que os visitantes do clima dão.",
+    "headings": [
+      "Leia isto primeiro",
+      "Resgate na neve",
+      "Uma noite no lago",
+      "Uma noite na mansão",
+      "Uma noite na casa de brinquedos",
+      "Tesouro na areia",
+      "Um vigia no cânion",
+      "Visitantes do clima"
+    ],
+    "paragraphs": [
+      "Estes são os recrutas sobre os quais os jogadores mais perguntam. As condições de cada um ficam ocultas: abra só as que quiser. Os horários são os do relógio do jogo. A lista completa de recrutas e de onde eles esperam está em «File City e seus moradores».",
+      "Frigimon. O resgate começa quando seu parceiro está doente e você pisa em uma área de gatilho de uma das telas de Terra Gelada. Só começa se o parceiro estiver numa forma que não aguenta o frio: Agumon, Greymon, Tyrannomon, Meramon, Monochromon, Botamon, Koromon, Punimon, Tsunomon, Poyomon, Tokomon, Yuramon, Kunemon, Kabuterimon, Kuwagamon, Tanemon ou Birdramon. A doença pode ter qualquer causa: a Carne mofada deixa o parceiro doente em 30% das vezes em que é comida. Um ferimento só conta quando vira doença. Não deixe o parceiro doente por muito tempo: após 12 horas ele perde uma vida. A cena acontece uma vez por jogo salvo. Depois, mude seu parceiro para qualquer forma que não esteja nessa lista, volte a Frigimon em Terra Gelada e fale com ele: ele entra na cidade, sem luta.",
+      "Tapirmon. Em Lago Olho de Dragão, ele só fala dormindo à noite (20:00–04:59). Fale com ele uma vez à noite, volte de dia e fale de novo: ele entra na cidade, sem luta. Uma visita de dia antes da conversa noturna não encontra ninguém.",
+      "Phantomon. Espera na Mansão do Lorde Cinza, na galeria onde os Soulmon costumam ficar, só das 20:00 às 23:59, e nenhum Soulmon está lá enquanto ele espera. A mansão abre para um parceiro Vírus ou depois que Myotismon estiver livre. Fale com ele e vença a luta; não dá para fugir.",
+      "Pumpkinmon. Espera no salão da Mansão dos Brinquedos só das 20:00 às 23:59, com a Mansão dos Brinquedos já aberta. Fale com ele e vença a luta; não dá para fugir.",
+      "Armadillomon. Fica na Região Veloz Antiga só enquanto uma tempestade de areia sopra ali, e a opção CLIMA precisa estar em ON (por padrão está). Fale com ele e vença a luta; não dá para fugir. O clima é sorteado de novo a cada quatro horas de jogo (às 0, 4, 8, 12, 16 e 20), e uma tela mantém o mesmo clima se você sair e voltar; por isso espere o próximo bloco em vez de entrar e sair. Ali, a tempestade de areia vem em cerca de um bloco em quatro, de dia ou de noite. Depois que ele entra na cidade, não espera mais ali.",
+      "Hawkmon. Duas coisas precisam acontecer antes: Birdramon entrou na cidade e você leu o quadro do Shell News em File City, cuja edição sobre um vigia solitário na beira do cânion dá o pontapé inicial. Então vá à Entrada do Cânion entre 05:00 e 07:59, fale com Hawkmon e escolha «Ela precisa de um vigia». Não há luta. Se responder o contrário, ele fica e você pode perguntar de novo em outra manhã.",
+      "Seis Digimon aparecem só com um tipo de clima, então CLIMA precisa estar em ON: Crabmon na chuva, Thundermon na tempestade, Ankylomon na tempestade de areia, Sorcermon na nevasca, Kyukimon na névoa e Solarmon na onda de calor. Eles não são recrutas: você os enfrenta como Digimon selvagens e eles nunca entram na cidade. Cada vitória tem 25% de chance de dar um item: Fruta do poder (Crabmon), Folha veloz (Thundermon), Inhame muscular (Ankylomon), Gelo do poder (Sorcermon), Fruta calmante (Kyukimon) ou Fruta sábia (Solarmon). Você recebe no máximo um desses itens por dia de jogo, somando os seis. Uma vitória sem item deixa o dia aberto, e o mesmo vale para a mochila cheia, que não dá nada."
+    ],
+    "spoiler_paragraphs": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
   "shops": {
     "title": "Lojas, máquinas e achados diários",
     "summary": "De onde vêm bits e itens, e os pequenos serviços pela ilha.",

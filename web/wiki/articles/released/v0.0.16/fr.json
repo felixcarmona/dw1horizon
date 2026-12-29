@@ -317,6 +317,38 @@
       2
     ]
   },
+  "recruit-faq": {
+    "title": "Les recrues dont les joueurs parlent",
+    "summary": "Les conditions, masquées, de six recrues faciles à manquer, et ce que donnent les visiteurs de la météo.",
+    "headings": [
+      "À lire d’abord",
+      "Sauvetage dans la neige",
+      "Une nuit au lac",
+      "Une nuit au manoir",
+      "Une nuit dans la maison des jouets",
+      "Un trésor dans le sable",
+      "Un guetteur sur le canyon",
+      "Visiteurs de la météo"
+    ],
+    "paragraphs": [
+      "Voici les recrues sur lesquelles les joueurs posent le plus de questions. Les conditions de chacune sont masquées : n’ouvrez que celles que vous voulez. Les heures sont celles de l’horloge du jeu. La liste complète des recrues et de leurs lieux d’attente se trouve dans « File City et ses habitants ».",
+      "Frigimon. Le sauvetage commence quand votre partenaire est malade et que vous marchez sur une zone de déclenchement d’un des écrans de Terres gelées. Il ne se déclenche que pour un partenaire dont la forme ne supporte pas le froid : Agumon, Greymon, Tyrannomon, Meramon, Monochromon, Botamon, Koromon, Punimon, Tsunomon, Poyomon, Tokomon, Yuramon, Kunemon, Kabuterimon, Kuwagamon, Tanemon ou Birdramon. La maladie peut avoir n’importe quelle cause : la Viande moisie rend le partenaire malade dans 30 % des cas où il la mange. Une blessure ne compte que lorsqu’elle devient une maladie. Ne laissez pas le partenaire malade longtemps : au bout de 12 heures, il perd une vie. La scène n’a lieu qu’une fois par sauvegarde. Ensuite, transformez votre partenaire en une forme absente de cette liste, retournez voir Frigimon à Terres gelées et parlez-lui : il rejoint la ville, sans combat.",
+      "Tapirmon. Au Lac Oeil-de-dragon, il ne parle en dormant que la nuit (20:00–04:59). Parlez-lui une fois la nuit, revenez de jour et parlez-lui de nouveau : il rejoint la ville, sans combat. Une visite de jour avant la discussion nocturne ne trouve personne.",
+      "Phantomon. Il attend dans le Manoir du Seigneur Gris, dans la galerie où se trouvent d’ordinaire les Soulmon, seulement de 20:00 à 23:59, et aucun Soulmon n’y est pendant ce temps. Le manoir s’ouvre avec un partenaire Virus, ou une fois Myotismon libéré. Parlez-lui et gagnez le combat ; il est impossible de fuir.",
+      "Pumpkinmon. Il attend dans le hall du Manoir des jouets seulement de 20:00 à 23:59, une fois le Manoir des jouets ouvert. Parlez-lui et gagnez le combat ; il est impossible de fuir.",
+      "Armadillomon. Il n’est dans la Région rapide antique que pendant une tempête de sable, et l’option MÉTÉO doit être sur ON (c’est le cas par défaut). Parlez-lui et gagnez le combat ; il est impossible de fuir. La météo est retirée toutes les quatre heures de jeu (à 0, 4, 8, 12, 16 et 20 h), et un écran garde la même météo si vous le quittez puis y revenez : attendez donc le bloc suivant au lieu d’entrer et de sortir. La tempête de sable y arrive environ un bloc sur quatre, de jour comme de nuit. Une fois qu’il a rejoint la ville, il n’attend plus là.",
+      "Hawkmon. Deux choses doivent d’abord se produire : Birdramon a rejoint la ville, et vous avez lu le panneau Shell News de File City, dont le numéro sur un guetteur solitaire sur la corniche du canyon met tout en route. Allez alors à l’Entrée du Grand Canyon entre 05:00 et 07:59, parlez à Hawkmon et choisissez « Il lui faut une vigie ». Il n’y a pas de combat. Si vous répondez autre chose, il reste et vous pouvez le lui redemander un autre matin.",
+      "Six Digimon n’apparaissent que dans une météo précise, donc MÉTÉO doit être sur ON : Crabmon sous la pluie, Thundermon pendant l’orage, Ankylomon pendant la tempête de sable, Sorcermon dans le blizzard, Kyukimon dans la brume et Solarmon pendant la canicule. Ce ne sont pas des recrues : vous les combattez comme des Digimon sauvages et ils ne rejoignent jamais la ville. Chaque victoire a 25 % de chances de donner un objet : Fruit de force (Crabmon), Feuille rapide (Thundermon), Patate musclée (Ankylomon), Glace de force (Sorcermon), Baie calme (Kyukimon) ou Fruit sage (Solarmon). Vous recevez au plus un de ces objets par jour de jeu, pour les six ensemble. Une victoire sans objet laisse la journée ouverte, tout comme un sac plein, qui ne donne rien."
+    ],
+    "spoiler_paragraphs": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
   "shops": {
     "title": "Boutiques, machines et trouvailles du jour",
     "summary": "D’où viennent les bits et les objets, et les petits services de l’île.",

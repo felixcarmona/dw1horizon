@@ -317,6 +317,38 @@
       2
     ]
   },
+  "recruit-faq": {
+    "title": "Rekruten, nach denen Spieler fragen",
+    "summary": "Die verborgenen Bedingungen von sechs leicht zu verpassenden Rekruten und was die Wetterbesucher geben.",
+    "headings": [
+      "Zuerst lesen",
+      "Rettung im Schnee",
+      "Eine Nacht am See",
+      "Eine Nacht im Herrenhaus",
+      "Eine Nacht im Spielzeughaus",
+      "Schatz im Sand",
+      "Ein Beobachter an der Schlucht",
+      "Wetterbesucher"
+    ],
+    "paragraphs": [
+      "Das sind die Rekruten, nach denen Spieler am häufigsten fragen. Die Bedingungen jedes Rekruten sind verborgen: Öffne nur die, die du wissen willst. Zeiten sind Spieluhrzeiten. Die vollständige Liste der Rekruten und ihrer Aufenthaltsorte steht unter „File City und Bewohner“.",
+      "Frigimon. Die Rettung beginnt, wenn dein Partner krank ist und du auf einen Auslöserbereich auf einem der Bildschirme von Frostland trittst. Sie startet nur bei einem Partner in einer Form, die keine Kälte verträgt: Agumon, Greymon, Tyrannomon, Meramon, Monochromon, Botamon, Koromon, Punimon, Tsunomon, Poyomon, Tokomon, Yuramon, Kunemon, Kabuterimon, Kuwagamon, Tanemon oder Birdramon. Die Krankheit darf jede Ursache haben: Schimmelfleisch macht einen Partner in 30 % der Fälle krank, wenn er es frisst. Eine Verletzung zählt erst, wenn sie zur Krankheit wird. Lass den Partner nicht lange krank: Nach 12 Stunden verliert er ein Leben. Die Szene läuft einmal pro Spielstand. Verwandle deinen Partner danach in eine Form, die nicht auf dieser Liste steht, geh zu Frigimon in Frostland zurück und sprich es an: Es zieht in die Stadt, ohne Kampf.",
+      "Tapirmon. Am Drachenaugensee spricht es nur nachts im Schlaf (20:00–04:59). Sprich es einmal nachts an, komm tagsüber wieder und sprich es noch einmal an: Es zieht in die Stadt, ohne Kampf. Ein Besuch tagsüber vor dem Gespräch in der Nacht findet niemanden.",
+      "Phantomon. Es wartet im Herrenhaus des Grauen Lords, in der Galerie, in der sonst die Soulmon stehen, nur von 20:00 bis 23:59, und solange es wartet, ist kein Soulmon dort. Das Haus öffnet sich für einen Virus-Partner oder sobald Myotismon frei ist. Sprich es an und gewinne den Kampf; Flucht ist nicht möglich.",
+      "Pumpkinmon. Es wartet in der Halle der Spielzeugvilla nur von 20:00 bis 23:59, sobald die Spielzeugvilla offen ist. Sprich es an und gewinne den Kampf; Flucht ist nicht möglich.",
+      "Armadillomon. Es ist in der Uralte Tempo-Region nur, solange dort ein Sandsturm weht, und die Option WETTER muss auf ON stehen (standardmäßig der Fall). Sprich es an und gewinne den Kampf; Flucht ist nicht möglich. Das Wetter wird alle vier Spielstunden neu ausgelost (um 0, 4, 8, 12, 16 und 20 Uhr), und ein Bildschirm behält sein Wetter, wenn du ihn verlässt und zurückkommst; warte also auf den nächsten Block, statt ein- und auszutreten. Ein Sandsturm kommt dort in etwa jedem vierten Block, bei Tag oder Nacht. Sobald es beigetreten ist, wartet es dort nicht mehr.",
+      "Hawkmon. Zuvor müssen zwei Dinge geschehen: Birdramon ist der Stadt beigetreten, und du hast die Shell-News-Tafel in File City gelesen, deren Ausgabe über einen einsamen Späher auf dem Felsvorsprung der Schlucht alles anstößt. Geh dann zum Schluchteingang zwischen 05:00 und 07:59, sprich Hawkmon an und wähle „Sie braucht einen Späher“. Es gibt keinen Kampf. Antwortest du anders, bleibt es dort, und du kannst an einem anderen Morgen erneut fragen.",
+      "Sechs Digimon erscheinen nur bei einer bestimmten Wetterlage, daher muss WETTER auf ON stehen: Crabmon bei Regen, Thundermon bei Gewitter, Ankylomon bei Sandsturm, Sorcermon bei Schneesturm, Kyukimon bei Nebel und Solarmon bei Hitzewelle. Sie sind keine Rekruten: Du kämpfst gegen sie wie gegen wilde Digimon, und sie treten nie der Stadt bei. Jeder Sieg gibt mit 25 % Wahrscheinlichkeit einen Gegenstand: Kraftfrucht (Crabmon), Tempoblatt (Thundermon), Muskelknolle (Ankylomon), Krafteis (Sorcermon), Ruhebeere (Kyukimon) oder Weisheitsfrucht (Solarmon). Du bekommst höchstens einen solchen Gegenstand pro Spieltag, für alle sechs zusammen. Ein Sieg ohne Gegenstand lässt den Tag offen, ebenso eine volle Tasche, die nichts hergibt."
+    ],
+    "spoiler_paragraphs": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
   "shops": {
     "title": "Läden, Automaten und tägliche Funde",
     "summary": "Woher Bits und Items kommen und die kleinen Dienste rund um die Insel.",
