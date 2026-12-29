@@ -16,7 +16,7 @@ def enter():    # section 254
 
 @drimogemon.on_talk
 def talk():    # section 5
-    if recruited(Species.Ogremon):
+    if recruited(Species.Ogremon) and drimogemon_calmed:
         say(t5.u0)
         return
     if not drimogemon_calmed:
