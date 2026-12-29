@@ -46,6 +46,28 @@ def to_half_past_five():
     raw.advance_to_date_at(date_year)
 
 
+# A bowl of soup for the partner, the only food at the Tavern before Octomon leaves: the price and the effect of the cheapest
+# dish of the File City restaurant (script 217: 400 bits, energy +35, tiredness -5, and its happiness and weight, without the
+# stat gain). Refused when the bits are short (checked first, as there) or the partner is full.
+def soup():
+    octomon.say("Hot soup for your partner? 400 bits.")
+    if ask(yes="Soup, 400 bits", no="No, thanks"):
+        if bits < 400:
+            octomon.say("Not enough bits. A bowl is 400.")
+        elif partner_energy_full and not partner.hungry:
+            partner.play(anim.refuse)
+            octomon.say("Your partner isn't hungry. Come back later.")
+        else:
+            octomon.say("Here. Seaweed and all.")
+            partner.sub(tiredness=5)
+            partner.add(happiness=2)
+            partner.add(energy=35)
+            partner.add(weight=2)
+            take(bits=400)
+            narrator.say("{partner} slurps up the whole bowl.")
+            partner.play(11, wait=True)
+
+
 @octomon.on_talk(when=not trigger(BAIT), scene=True)
 def octomon_clue():
     say("Sit down. There's no fish, but there's seaweed soup.")
@@ -58,6 +80,7 @@ def octomon_clue():
         give(Item.Digianchovy)
         narrator.say("Received a {item Item.Digianchovy}.")
         trigger(ANCHOVY_GIVEN).set()
+    soup()
 
 
 @octomon.on_talk(when=trigger(BAIT) and not trigger(DAWN), scene=True)
@@ -79,17 +102,21 @@ def octomon_sleep():
         say("But first, breakfast. Nobody chases thieves on an empty stomach.")
         partner.add(energy=100)
         partner.play(11, wait=True)
+    else:
+        soup()
 
 
 @octomon.on_talk(when=trigger(DAWN) and not trigger(GANG), scene=True)
 def octomon_dawn():
     say("Splashing on the pier. Go and look.")
+    soup()
 
 
 @octomon.on_talk(when=trigger(GANG) and not trigger(ANCHOR), scene=True)
 def octomon_after():
     say("Seaweed soup. The port is quiet now. Good.")
     say("Quiet, but the nets are still empty. Whatever sinks the boats is still out there.")
+    soup()
 
 
 # The party: the anchor is back on the wall (talking to either of them)
@@ -124,6 +151,7 @@ def octomon_asks():
     say("Bring me one of each: sardine, mackerel and tuna. If a dish worth the trip comes of it, I'm going.")
     say("Tuna won't bite just anything. Use a mackerel.")
     trigger(OCTO_ASKED).set()
+    soup()
 
 
 @octomon.on_talk(when=trigger(OCTO_ASKED), scene=True)
@@ -155,7 +183,9 @@ def octomon_pot():
         say("Come back with fish from the sea.")
     else:
         say("Not that. Sardine, mackerel and tuna, from the sea.")
-    if trigger(OCTO_SARDINE) and trigger(OCTO_MACKEREL) and trigger(OCTO_TUNA):
+    if not (trigger(OCTO_SARDINE) and trigger(OCTO_MACKEREL) and trigger(OCTO_TUNA)):
+        soup()
+    else:
         say("...Try it.")
         partner.add(energy=35)
         partner.add(happiness=10)
