@@ -58,6 +58,10 @@ estimates of the earlier five-wild Gallery; fewer wilds only lower them):
 | 305 Cave mouth | Scorpiomon, MarineDevimon | 178528 | 18984 (estimate) |
 | 308 Gallery | 3 MarineDevimon + 2 Scorpiomon | 187480 | 10032 (estimate) |
 
+Each wild's handler in `wild.dws` is `face(wildN, tamer); battle();`, never a bare `battle()`: the turn is what pauses the
+game, and only a section that paused it starts the clock again when it ends, so without it the game clock stays stopped
+after the fight (the first fights on the Breakwater, Cave mouth and Gallery showed it). Mod authors: `docs/mods/new-maps.md`.
+
 Unplaced NPC casts, `membudget.path_cost` against the same limit (every Digimon placed at once):
 Dock Hookmon+Crabmon 36320 free; Plaza Gomamon+Syakomon+Otamamon 22328; Tavern Octomon 98328; Grotto MetalSeadramon 114272;
 Reef ShellNumemon+Submarimon+Divermon -19368 (does not fit); Shipyard Hookmon+Gizamon x2+Gesomon -60632 (does not fit).
