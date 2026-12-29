@@ -27,14 +27,17 @@ def step0():    # section 51
 
 @dimension.on_step(1)
 def step1():    # section 52
-    tamer.walk(-2797, 365, wait=False)
+    # only a portal with a destination (1-3) takes the tamer on; with 0 or 4 (the summit's states) the pad is inert
     if back_dimension_portal == 1:
+        tamer.walk(-2797, 365, wait=False)
         warp(Screen.ice_sanctuary_104, entry=0, then=60)
         return
     if back_dimension_portal == 2:
+        tamer.walk(-2797, 365, wait=False)
         warp(Screen.mansion_basement, entry=1, then=60)
         return
     if back_dimension_portal == 3:
+        tamer.walk(-2797, 365, wait=False)
         warp(Screen.ogre_fortress_47, entry=0, then=60)
         return
 

@@ -27,7 +27,7 @@ def step0():    # section 51
         warp(Screen.freezeland_92, entry=1)
     if back_dimension_portal == 2:
         warp(Screen.overdell_cemetery, entry=1)
-    if back_dimension_portal == 3:
+    if back_dimension_portal != 1 and back_dimension_portal != 2:    # 3, and the summit's 0 and 4: the way out is the fortress's
         warp(Screen.fortress_entrance, entry=1)
 
 @dimension.on_step(1)
