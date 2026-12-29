@@ -1,0 +1,43 @@
+From aff30fb73f411e2a894cc07df99b01f73c160851 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Tue, 29 Dec 2026 19:31:55 +0000
+Subject: [PATCH] Ground pickups: an unlimited Digimushroom spot keeps its
+ screen check
+
+The story compiler wrote an unlimited Digimushroom spot as a plain SPAWN_ITEM, which has no screen operand, so a script shared by several screens spawned every screen's spots on all of them. It now writes SPAWN_ITEM_DAILY with the pickup ID 0xFFFF (MOD_GROUND_UNLIMITED): spawnDailyItem drops the item without reading or writing a daily bit, and the screen operand still limits it to its own screen.
+---
+ include/dw/item.h | 1 +
+ src/main/item.c   | 5 +++++
+ 2 files changed, 6 insertions(+)
+
+diff --git a/include/dw/item.h b/include/dw/item.h
+index a938b780..35cd5af8 100644
+--- a/include/dw/item.h
++++ b/include/dw/item.h
+@@ -113,6 +113,7 @@ int32_t pickupItem(int16_t itemId);
+  * Only this per-day bitset is resident. IDs are append-only save state; never renumber them.
+  * The build checks every spawn and the bound against this target's header. */
+ #define MOD_GROUND_PICKUP_MAX 176 /* bits 0..175 of the daily pickups: the limited spots of a story (112 at most, tools/dws/pickups.py compact), the save keeps 22 bytes */
++#define MOD_GROUND_UNLIMITED 0xFFFF /* the pickup ID of a spot that holds no daily bit: it still spawns on its own screen only */
+ extern uint8_t MOD_GROUND_PICKED[MOD_GROUND_PICKUP_MAX / 8];
+ void modForgetGroundPicked(void);
+ void spawnDailyItem(ItemId type, int16_t tileX, int16_t tileY, int32_t pickupId);
+diff --git a/src/main/item.c b/src/main/item.c
+index 9be43eb9..157f73c5 100644
+--- a/src/main/item.c
++++ b/src/main/item.c
+@@ -2692,6 +2692,11 @@ void spawnDailyItem(ItemId itemId, int16_t tileX, int16_t tileY, int32_t pickupI
+ {
+ 	int32_t i;
+ 
++	/* A spot with no daily limit (Digimushroom): a plain drop, no bit read or written. */
++	if (pickupId == MOD_GROUND_UNLIMITED) {
++		spawnItem(itemId, tileX, tileY);
++		return;
++	}
+ 	/* Invalid/corrupt script IDs must never write outside the bitset or grant an untracked item. */
+ 	if ((uint32_t)pickupId >= MOD_GROUND_PICKUP_MAX || modGroundPicked(pickupId)) {
+ 		return;
+-- 
+2.55.0
+
