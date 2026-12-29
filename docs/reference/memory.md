@@ -481,6 +481,13 @@ tiles about to enter the window.
   that table and crashed the fight's next render. A refused reopen keeps what VRAM holds, the next `readMapTFS` restores
   it, and `MOD_TFS_STATS.refused` counts it. The battle camera (`modCamBattleStep`) is clamped to the 4×3 window VRAM
   holds (`MAP_TILE_X/Y`) and asks for no tile.
+- **A refused band is retried** (`tfsCanUpload`): after a whole-window upload the ring is invalid until something reopens
+  it, so a window shift made while the read queue is busy (a read-ahead just after an arrival) could not upload its
+  column, yet `updateTileColumn`/`updateTileRow` moved `PREV_TILE_X/Y` on and the cell kept the old column's picture
+  (tile columns n and n+4 share a cell) until the screen reloaded. Both now return before moving `PREV_TILE_X/Y` when the
+  ring is neither open nor reopenable, and `handleTileUpdate` asks again on the next tick (row and column are decided
+  separately; a jump of several tiles still uploads one band, as the original). Nothing waits: during a long event the
+  picture can stay stale, and it heals once the ring may be reopened. `refused` grows by one per tick of waiting.
 - **Palettes are copied out** (patch 0159): the time of day reloads the map palettes whenever the hour changes, possibly
   long after something was staged over the header (a sound bank, a music font change). Each header read
   (`tfsStreamOpen`) now copies the first three palettes to `MOD_TFS_CLUTS` and `setupMap` points `MAP_CLUTS` there.

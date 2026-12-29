@@ -1,0 +1,72 @@
+From 0b14838610c11d1ef97e8a2f2302ae442118691e Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Tue, 29 Dec 2026 14:33:09 +0000
+Subject: [PATCH] Background: retry a tile column or row the stream could not
+ upload yet
+
+Leaving a shop and walking at once could leave one 128-pixel background column showing another column's picture until the screen reloaded. The arrival's whole-window upload empties the tile ring, and a window shift may only reopen it while GAME_STATE is 0 and the read queue is idle. While the queue was busy tfsLoadTile returned without uploading, yet updateTileColumn and updateTileRow still moved PREV_TILE_X/Y to the new window, so the shift was never retried and the cell kept the old column (tile columns n and n+4 share a cell).
+
+updateTileRow and updateTileColumn now ask tfsCanUpload() (ring open, or reopenable) before a band; when it is no, they return without advancing PREV_TILE_X/Y and handleTileUpdate repeats the band on the next tick. Row and column are decided independently. Nothing waits: during a long event the picture can stay stale, and it heals once the ring may be reopened. Whole-window uploads and the battle path are unchanged.
+---
+ include/dw/tfs_stream.h | 1 +
+ src/main/map.c          | 6 ++++++
+ src/main/tfs_stream.c   | 7 +++++++
+ 3 files changed, 14 insertions(+)
+
+diff --git a/include/dw/tfs_stream.h b/include/dw/tfs_stream.h
+index e9568669..16deca5a 100644
+--- a/include/dw/tfs_stream.h
++++ b/include/dw/tfs_stream.h
+@@ -52,6 +52,7 @@ u_long *tfsTilePixels(int32_t tile);
+ void tfsStageRow(int32_t firstTile, int32_t count);
+ void tfsUnstage(void);
+ void tfsLoadTile(RECT *rect, int32_t tile);
++int32_t tfsCanUpload(void);
+ void tfsClearTile(RECT *rect);
+ 
+ #endif
+diff --git a/src/main/map.c b/src/main/map.c
+index 019ef2f8..a24d1606 100644
+--- a/src/main/map.c
++++ b/src/main/map.c
+@@ -5923,6 +5923,9 @@ void updateTileRow(bottom)
+ 	}
+ 
+ 	if (MAP_TILE_Y != PREV_TILE_Y) {
++		if (!tfsCanUpload()) {
++			return;	/* MOD: retry next tick; do not mark the band uploaded */
++		}
+ 		/* A held band can catch up while the camera is stationary or reversing. */
+ 		bottom = MAP_TILE_Y > PREV_TILE_Y;
+ 		base = MAP_TILE_X + ((long)MAP_TILE_Y * MAP_TILE_DATA.width);
+@@ -5967,6 +5970,9 @@ void updateTileColumn(right)
+ 	int32_t i;
+ 
+ 	if (MAP_TILE_X != PREV_TILE_X) {
++		if (!tfsCanUpload()) {
++			return;	/* MOD: retry next tick; do not mark the band uploaded */
++		}
+ 		right = MAP_TILE_X > PREV_TILE_X;
+ 		base = MAP_TILE_X + ((long)MAP_TILE_Y * MAP_TILE_DATA.width);
+ 		stride = MAP_TILE_DATA.width;
+diff --git a/src/main/tfs_stream.c b/src/main/tfs_stream.c
+index f2cef13d..5d6b8c30 100644
+--- a/src/main/tfs_stream.c
++++ b/src/main/tfs_stream.c
+@@ -847,6 +847,13 @@ static void captureOutgoing(RECT *rect, int32_t incoming)
+ 	MOD_TFS_STATS.captures++;
+ }
+ 
++/* Whether a tile upload can proceed now: the ring is open or may be reopened. updateTileRow/Column must not move
++ * PREV_TILE_X/Y past a window shift whose uploads would be refused (the cell would keep another column's tile). */
++int32_t tfsCanUpload(void)
++{
++	return TFS_ACTIVE || ringMayReopen();
++}
++
+ void tfsLoadTile(RECT *rect, int32_t tile)
+ {
+ 	u_long *pixels;
+-- 
+2.55.0
+
