@@ -1,0 +1,41 @@
+From 79baced4e4357f69fffbc10dc90b6834c22abe49 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Tue, 29 Dec 2026 22:15:46 +0000
+Subject: [PATCH] Main executable: code only an overlay calls moves into that
+ overlay
+
+Three resident functions that tools/xref.py reports as reached only by one overlay now link into it: modEvoCancelDraw and modWalkStageSpoilt at the end of EVL (after the title block and the Look page, so those keep their addresses) and GsSortFastSprite at the end of BTL. Each has a single caller, which runs only while that overlay is loaded. No C changes: the code is the same bytes and runs from the overlay.
+---
+ config/us/overlay.ld | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/config/us/overlay.ld b/config/us/overlay.ld
+index b2f0e7c6..59876ac2 100644
+--- a/config/us/overlay.ld
++++ b/config/us/overlay.ld
+@@ -118,6 +118,7 @@ SECTIONS
+             BUILD_DIR/src/main/map.c.o(.text.getRViewCopy);
+             BUILD_DIR/src/main/map.c.o(.text.getViewportDistanceCopy);
+             BUILD_DIR/src/main/script_common.c.o(.text.econPercent);
++            BUILD_DIR/asm/main/psyq/libgs.s.o(.text.GsSortFastSprite);
+             . = ALIGN(., 4);
+ 
+ 			/* Trailer */
+@@ -479,6 +480,14 @@ SECTIONS
+                 .rodata.lookShirtObjects .rodata.lookCapRecipe .text.lookSkinColour .text.lookSkinTexture
+                 .rodata.lookSkinTones .rodata.lookSkinRows .bss.lookShirtRecipe .bss.lookShirtRow);
+             BUILD_DIR/src/main/model.c.o(.text.lookTamerRelook);
++            . = ALIGN(., 4);
++
++            /* Resident code reached only by this loaded overlay (xref): the evolution's cancel button and the walk
++             * form's stage test that the Look page's texture code calls. Last, so the title block above and the Look
++             * page keep their addresses. EVL has 1284 bytes left in whole sectors in the largest language build;
++             * modEvolveStats (376 bytes, also only EVL's) does not fit with these. */
++            BUILD_DIR/src/main/mod_qol.c.o(.text.modEvoCancelDraw);
++            BUILD_DIR/src/main/model.c.o(.text.modWalkStageSpoilt);
+             . = ALIGN(., 4);
+ 
+ 		}
+-- 
+2.55.0
+
