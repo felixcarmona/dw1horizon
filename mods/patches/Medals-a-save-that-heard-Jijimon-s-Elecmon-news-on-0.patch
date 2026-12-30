@@ -1,0 +1,76 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Wed, 30 Dec 2026 04:02:32 +0000
+Subject: [PATCH] Medals: a save that heard Jijimon's Elecmon news on 0.0.15
+ loses the Attribute Cups medal it was shown without the cups
+
+---
+ include/dw/mod_options.h |  1 +
+ src/main/main_menu.c     |  1 +
+ src/main/mod_options.c   | 19 +++++++++++++++++++
+ 3 files changed, 21 insertions(+)
+
+diff --git a/include/dw/mod_options.h b/include/dw/mod_options.h
+index d368ca2c..f79e65c1 100644
+--- a/include/dw/mod_options.h
++++ b/include/dw/mod_options.h
+@@ -78,6 +78,7 @@ extern int32_t MOD_STORY_ARRIVE; /* a Continue changed the story: the tamer arri
+ char *modStoryFile(char *name);
+ /* 1 when the disc has the original story's copies (the option is a choice) */
+ int32_t modStoryChoice(void);
++void modMedalRepair(void); /* a save that heard Jijimon's Elecmon news on v0.0.15 loses the Attribute Cups medal it showed without the cups (mod_options.c) */
+ void modSetStory(int32_t extended);
+ 
+ /*
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index 0644565a..443625e4 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -5841,6 +5841,7 @@ static int32_t loadSaveCopy(int32_t copy)
+ 		memcpy(&SAVE_FILE.saves[1].battleRegistrationData[i], &SAVE_FILE.saves[0].battleRegistrationData[i],
+ 		       __builtin_offsetof(RegisteredDigimon, unk24));
+ 	}
++	modMedalRepair(); /* MOD (medal repair, mod_options.c) */
+ 	modVanillaSwap();
+ 	modStoryRelocate();
+ 	return 1;
+diff --git a/src/main/mod_options.c b/src/main/mod_options.c
+index 95ec9469..a2b816cd 100644
+--- a/src/main/mod_options.c
++++ b/src/main/mod_options.c
+@@ -42,6 +42,8 @@
+  */
+ #include <dw/mod_options.h>
+ #include <dw/species.h>
++#include <dw/ids.h>
++#include <dw/script.h>
+ #include <dw/mod_fps.h>
+ #include <dw/mod_font.h>
+ #include <lang_base.h>
+@@ -84,6 +86,23 @@ int32_t MOD_OPT_WEATHER = 1; /* WEATHER: rain, storm, blizzard, mist and sandsto
+ int32_t MOD_OPT_DAMAGE_COLORS = 1; /* DAMAGE COLORS: type advantage colours the damage number (entity_text.c), ON */
+ int32_t MOD_STORY_ARRIVE = 0;
+ 
++/*
++ * MOD (medal repair; main_menu.c loadSaveCopy runs it on every load, from the MENU overlay, which has no room: the code
++ * stays here): v0.0.15 told Jijimon's Elecmon news with trigger 585, which is also the Attribute Cups medal's
++ * (MEDAL_TRIGGER(30)): a save that heard it shows the medal without the three cups. The cups' won triggers are 177
++ * (Vaccine, cup 27), 183 (Data) and 184 (Virus) (utils2.c modCupWonTrigger). If 585 is set and they are not all set,
++ * it was the news: clear it (the tick gives the medal when the cups are won) and set the news' own bit, 0x9042 (w4
++ * bit 2), so Jijimon does not tell it again. Idempotent; a save that won the cups keeps the medal.
++ */
++#define MOD_TRG(t) (SCRIPT_STATE_PTR->triggers[(t) >> 3] & (1 << ((t) & 7)))
++void modMedalRepair(void)
++{
++	if (MOD_TRG(MEDAL_TRIGGER(30)) && !(MOD_TRG(177) && MOD_TRG(183) && MOD_TRG(184))) {
++		SCRIPT_STATE_PTR->triggers[MEDAL_TRIGGER(30) >> 3] &= ~(1 << (MEDAL_TRIGGER(30) & 7));
++		SCRIPT_STATE_PTR->wregs[4] |= 1 << 2;
++	}
++}
++
+ /* the colour the text draws a button glyph in (the US disc's: × cyan, △ green, ○ orange); -1 = not a button */
+ static int32_t buttonColor(uint16_t code)
+ {
+-- 
+2.55.0
+

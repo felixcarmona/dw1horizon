@@ -151,5 +151,23 @@ class CupMedals(unittest.TestCase):
                         self.assertLessEqual(right, 172 if '_NAME_' in key else 252, (language, font, key, value))
 
 
+class MedalRepair(unittest.TestCase):
+    """loadSaveCopy's repair of the false Attribute Cups medal (v0.0.15 told Jijimon's Elecmon news with trigger 585)."""
+
+    def test_repair_constants(self):
+        """The repair asks for the Attribute cups' own won triggers and sets the Elecmon news' story bit."""
+        text = next(t for t in series_text() if '+void modMedalRepair(void)' in t)
+        won = won_triggers()
+        for cup in (27, 28, 29):
+            self.assertIn('MOD_TRG(%d)' % won[cup], text, cup)
+        self.assertIn('MOD_TRG(MEDAL_TRIGGER(30))', text)
+        self.assertIn('wregs[4] |= 1 << 2', text)  # 0x9042 = 0x9000 + 4 * 16 + 2
+        names = (ROOT / 'story/base/names.dws').read_text()
+        self.assertIn('pub alias flag elecmon = 0x9042;', names)
+        self.assertIn('pub alias flag elecmon_old = 585;', names)
+        medal = next(r for r in rows() if r['medal'] == 30)
+        self.assertEqual(medal['when'], ['allCups', 27, 28, 29])
+
+
 if __name__ == '__main__':
     unittest.main()
