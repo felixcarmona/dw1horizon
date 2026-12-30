@@ -4,7 +4,8 @@
 # (story/base/zones/libraries/s208) only knows eight issues, so this handler runs the whole reader and ends the use
 # (`return;`): the pages are the base's own (text s208.sec82.u0..u7, with their flags and conditions) and the two new
 # ones, in the order newest first. Reading is what sets the flags the rest of the story waits for: the lone lookout's
-# news is what sends the tamer to Hawkmon (arcs/residents/hawkmon.py).
+# news is what sends the tamer to Hawkmon (arcs/residents/hawkmon.py). The board opens as soon as Shellmon is recruited,
+# whether or not he has been talked to in the city yet, so this reader is gated the same way.
 from dw import *
 from dw.names import *
 from ...state import news_kiwimon, news_hawkmon
@@ -13,7 +14,7 @@ from ...state import news_kiwimon, news_hawkmon
 lib = script(208)                 # no screen of the Screen list
 
 
-@lib.on_use(2, when=shellmon_newspaper_started)
+@lib.on_use(2, when=recruited(Species.Shellmon))   # the base's own gate (s163 use 2): not Shellmon's first talk (flag 78)
 def board_news():
     if myotismon_freed and not recruited(Species.Kiwimon):
         news_kiwimon.set()
