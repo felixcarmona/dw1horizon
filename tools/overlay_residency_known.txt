@@ -418,6 +418,7 @@ static STD_BRACKET_INTRO_TIMER  # grandfathered: present when the list was made,
 static STD_BRACKET_MATCH  # grandfathered: present when the list was made, not reviewed one by one
 static STD_CAMERA_STATE  # grandfathered: present when the list was made, not reviewed one by one
 static STD_CAMERA_TIMER  # grandfathered: present when the list was made, not reviewed one by one
+static STD_CHAMPION_WAIT  # reviewed: STD_addChampionScene zeroes it when the scene starts, and only STD_tickChampionScene reads it
 static STD_CHAMPION_SCENE_DONE  # grandfathered: present when the list was made, not reviewed one by one
 static STD_CHAMPION_SCENE_STATE  # grandfathered: present when the list was made, not reviewed one by one
 static STD_COMBAT_ACTIVE  # grandfathered: present when the list was made, not reviewed one by one
