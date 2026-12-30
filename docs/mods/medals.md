@@ -70,6 +70,8 @@ Medals 0-19 are the triggers `0x16C + medal`; medal 20 is trigger 641, medals 21
 637-639 are `0x200 +` 125-127 and 585 is `0x200 +` 73, species with no raised flag of their own.
 A medal past 30 needs another free trigger. New Game+ keeps every medal trigger (`NG_PLUS_KEPT`).
 
+v0.0.15 also used trigger 585 for Jijimon's Elecmon news, so a save that heard it showed the Attribute Cups medal without the cups. `loadSaveCopy` (`modMedalRepair`) clears 585 on every load when the Vaccine, Data and Virus cups (won triggers 177, 183, 184) are not all won, and sets the news' own bit (0x9042) so Jijimon does not repeat it; a save that really won the cups keeps the medal.
+
 ## The Medals view
 
 Five medals a row, three rows on screen, scrolling by rows, in the order of `MEDAL_ORDER` (`game_menu.c`), not of
