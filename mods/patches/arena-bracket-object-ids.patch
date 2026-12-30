@@ -1,0 +1,78 @@
+From 4832275f84704c8c0f6459b6f1e5a6e28fbbb4e0 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Wed, 30 Dec 2026 09:18:22 +0000
+Subject: [PATCH] Arena tournament: the bracket's projectile and flash no
+ longer take a Kurisarimon or Bastemon partner's object, and the champion
+ scene cannot wait for ever
+
+The bracket's projectile and hit-flash objects used the ids 0x1af and 0x1b0 with the bracket slot as instance, the same pair as a partner of species 431 or 432 in entity slot 1. removeObject takes the first match, so the first bracket took the partner's own object: it was no longer drawn or ticked, the fight showed an empty arena and the champion scene waited for a victory clip that never ended. The two kinds move above the species range (0x1faf, 0x1fb0). The champion scene also gives up waiting for the clip after 600 frames.
+---
+ src/std/std_effect.c | 7 +++++++
+ src/std/std_main.c   | 8 ++++----
+ 2 files changed, 11 insertions(+), 4 deletions(-)
+
+diff --git a/src/std/std_effect.c b/src/std/std_effect.c
+index 9ab78782..0d63aa03 100644
+--- a/src/std/std_effect.c
++++ b/src/std/std_effect.c
+@@ -1028,9 +1028,13 @@ EfeAuraType STD_AURA_PROJECTILE_TYPES[129] = {
+ VECTOR STD_AURA_PROJECTILE_SCALE = { 0x00001000, 0x00001000, 0x00001000, 0x00000000 };
+ #endif
+ 
++/* MOD (champion wait): frames the scene has waited for the partner's victory clip to end */
++static int16_t STD_CHAMPION_WAIT;
++
+ void STD_addChampionScene(void)
+ {
+ 	STD_CHAMPION_SCENE_DONE = 0;
++	STD_CHAMPION_WAIT = 0;
+ 	addObject(0x19d, 0, (TickFunction)STD_tickChampionScene, (RenderFunction)STD_renderChampionScene);
+ }
+ 
+@@ -1120,6 +1124,9 @@ void STD_tickChampionScene(void)
+ 			if (STD_WIN_LOSS_DRAW_TIMER < 8) {
+ 				VIEWPORT_DISTANCE = (uint32_t)VIEWPORT_DISTANCE + 0x14;
+ 			}
++		} else if (++STD_CHAMPION_WAIT >= 600) {
++			/* MOD (champion wait): a victory clip that never ends (a partner with no ticking model) no longer holds the scene for ever */
++			STD_WIN_LOSS_DRAW_TIMER = 0x15;
+ 		}
+ 		if (STD_WIN_LOSS_DRAW_TIMER >= 0x15) {
+ 			STD_CHAMPION_SCENE_DONE = 1;
+diff --git a/src/std/std_main.c b/src/std/std_main.c
+index f0e3209c..ce6b80a5 100644
+--- a/src/std/std_main.c
++++ b/src/std/std_main.c
+@@ -3137,12 +3137,12 @@ void STD_addBracketProjectile(int16_t i, int32_t owner, uint8_t flag)
+ 	}
+ 	STD_BRACKET_PROJECTILES[i].flag = flag;
+ 	STD_BRACKET_PROJECTILES[i].owner = owner;
+-	addObject(0x1af, i, (TickFunction)STD_tickBracketProjectile, NULL);
++	addObject(0x1faf, i, (TickFunction)STD_tickBracketProjectile, NULL);
+ }
+ 
+ void STD_addBracketHitFlash(int16_t i)
+ {
+-	addObject(0x1b0, i, STD_tickBracketHitFlash, 0);
++	addObject(0x1fb0, i, STD_tickBracketHitFlash, 0);
+ }
+ 
+ /*
+@@ -3262,12 +3262,12 @@ void STD_removeBracketHitFlash(i)
+ 	int16_t i;
+ // clang-format on
+ {
+-	removeObject(0x1b0, i);
++	removeObject(0x1fb0, i);
+ }
+ 
+ void STD_removeBracketProjectile(int16_t i)
+ {
+-	removeObject(0x1af, i);
++	removeObject(0x1faf, i);
+ }
+ 
+ // clang-format off
+-- 
+2.55.0
+
