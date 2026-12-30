@@ -69,6 +69,7 @@ disc sound-spu-budget  $PY tools/sound.py spu-budget
 DERIVED=${DW_SELFTEST_DERIVE:-build/wtif}
 if [ -f "$DERIVED/DIGI.DAT" ] && [ -d "$DERIVED/species" ]; then
     run species-archive "$PY" tools/dev/check_species_archive.py "$DERIVED"
+    [ -d "$DERIVED/lang-signs" ] && run sign-copies "$PY" tools/check_sign_copies.py "$DERIVED"
     disc record-original-deltas "$PY" tools/audit_recordoriginals.py --from "$DERIVED" --check --out "$OUT/record-original-deltas.json"
 else
     skip species-archive "needs the everything build (DW_SELFTEST_DERIVE)"
@@ -84,6 +85,7 @@ run patch-series      $PY tools/patch_series.py check                     # mods
 # executable code that runs before an overlay is read reaches nothing in it (v0.0.13's two-wild battle freeze), and
 # the training overlays reach no other overlay (v0.0.13's training freeze after loading a save)
 run overlay-residency-tests $PY -m unittest tools.test_overlay_residency
+run sign-copy-tests $PY -m unittest tools.test_sign_copies   # a sign copy of a map keeps its Digimon list (MAP SIGNS = TRANSLATED)
 if [ -f "$PATCHED/build/us/psx/gcc/SLUS_010.32.elf" ]; then
     run overlay-residency $PY tools/overlay_residency_check.py "$PATCHED/build/us/psx/gcc/SLUS_010.32.elf"
 else

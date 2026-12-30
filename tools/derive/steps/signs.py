@@ -9,7 +9,7 @@ the backgrounds the disc carries, both languages each pass.
 Writes OUT/{en,es}/<disc path> and OUT/files.txt (the bash after it reads both). Every file becomes a copy named by the
 LE numbering (plan P), so none has a disc path here. Only with LANGS naming es.
 
-It reads the story step's maps (AFTER); the plan step names the copies.
+It reads the story step's maps and the balance step's (AFTER), so a sign copy of a map keeps its Digimon lists; the plan step names the copies.
 
 No Pillow (standard library): the signs are masked RGB deltas at their crop's size (content/localized/signs/delta,
 tools/localize/cutout.py: reconstructed from the player's crop), the mask and the paste are plain Python
@@ -23,7 +23,7 @@ from .. import runner
 
 NAME = 'signs'
 DESCRIPTION = 'Localized map signs'
-AFTER = ('story',)
+AFTER = ('story', 'balance')
 FACTS = True
 PASSES = (('lang-signs', 'dws.log'), ('lang-signs-base', 'base/dws.log'))
 
@@ -40,13 +40,24 @@ def story_files(ctx, v):
     return story.map_files(ctx, v)
 
 
+def balanced(ctx, v, given):
+    """The balance step's maps of pass v ('' or 'base') that `given` (DEST=SRC lines) does not carry, and `given` with
+    those maps' entries replaced: a sign copy of a .MAP (sprites translated) starts from the file the disc will carry, so
+    it keeps the Digimon lists of content/maps (a copy of the disc's own file would put the original lists back)."""
+    from . import balance
+    made = dict(f.split('=', 1) for f in balance.files(ctx, v))
+    story = {f.split('=', 1)[0] for f in story_files(ctx, v)}
+    return [f for f in given if f.split('=', 1)[0] not in made or f.split('=', 1)[0] in story] + \
+        [f'{d}={s}' for d, s in made.items() if d not in story]
+
+
 def passes(ctx):
     """[(out folder, [DEST=SRC...])] in build-full.sh's order (:376-382)"""
     ext = [f for f in ctx.env.get('EXTRA_FILES', '').split() if os.path.isfile(os.path.join(ctx.root, 'extracted', f.split('=', 1)[0]))]
     ext += story_files(ctx, '')
-    out = [(PASSES[0][0], ext)]
+    out = [(PASSES[0][0], balanced(ctx, '', ext))]
     if alt(ctx):
-        out.append((PASSES[1][0], story_files(ctx, 'base')))
+        out.append((PASSES[1][0], balanced(ctx, 'base', story_files(ctx, 'base'))))
     return out
 
 
@@ -93,7 +104,7 @@ def units(ctx):
     return [runner.Unit(f'signs {language}', run_passes,
                         (ctx.root, [(ctx.path(d), files, f'files.{language}.txt') for d, files in folders], (language,)),
                         ['tools/localize/signs.py', 'tools/localize/cutout.py', 'content/map-regions.json', 'content/localized/signs', 'extracted/MAP',
-                         f'step:story ({" and ".join(dict(PASSES)[d] for d, _ in folders)} FILE: lines and their maps)'],
+                         f'step:balance (its maps with the Digimon lists of content/maps)', f'step:story ({" and ".join(dict(PASSES)[d] for d, _ in folders)} FILE: lines and their maps)'],
                         [f'{d}/files.{language}.txt' for d, _ in folders])
             for language in ('en',) + localize.translations(ctx.env)]
 
