@@ -321,8 +321,9 @@ items and the partner stay, and each story reads its own flags (the mod's are th
 The balance maps (`content/maps` Digimon lists, `tools/balance.py build`) are made for each story from its own story
 compiler output. The map signs are pasted into the files each story puts on the disc (`tools/localize/signs.py --file`;
 before 0199 they were pasted into the disc's own files, so a translated sign dropped a retouch on the same screen, MAYO10
-and the TWNB city screens); the sign copies are made before the balance step, so a sign map's copy has the story's
-Digimon but not a balance list of a map the story did not edit.
+and the TWNB city screens); the sign copies are made after the balance step, from the files the disc carries, so a sign
+map's copy has the same Digimon lists as the map itself, whether the story or the balance step wrote them
+(`tools/check_sign_copies.py` checks every copy of a build).
 
 ## NEW CARDS
 
