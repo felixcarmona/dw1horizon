@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Wed, 30 Dec 2026 01:22:40 +0000
+Subject: [PATCH] Bracket: Gigadramon's icon is drawn from the right VRAM page
+
+The bracket picked the STDTIM.BIN page of a participant with type / 64 but its slot with type - 1, so type 64
+(Gigadramon) read slot 63 of page 1, which is empty; its icon is slot 63 of page 0. Both the page and the CLUT
+column now use (type - 1) / 64, which only changes type 64 (1..63 stay on page 0, 65..111 on page 1).
+---
+ src/std/std_main.c | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/std/std_main.c b/src/std/std_main.c
+index 5ec54520..f0e3209c 100644
+--- a/src/std/std_main.c
++++ b/src/std/std_main.c
+@@ -3170,7 +3170,7 @@ static void STD_preparePortraits(void)
+ 		if (type <= 0 || STD_PORTRAIT_TILE[i] != 0) {
+ 			continue;
+ 		}
+-		for (tile = 62; tile >= 1; tile--) { /* 64 is the page quirk of the renderer: never used */
++		for (tile = 62; tile >= 1; tile--) { /* below 63: the tiles above are the originals' */
+ 			for (j = 0; j < 8; j++) {
+ 				if (STD_PORTRAIT_TILE[j] == tile || (j != i && PARTICIPANT_TYPES[j] == tile)) {
+ 					break;
+@@ -3228,8 +3228,8 @@ void STD_renderBracketDigimon(int16_t id)
+ 	if (STD_BRACKET_FADE != 0) {
+ 		setSemiTrans(prim, 1);
+ 	}
+-	prim->tpage = GetTPage(0, 1, (tile / 64) * 64 + 0x380, 0);
+-	prim->clut = GetClut((tile / 64) * 16 + 0x120, STD_PORTRAIT_ROW[id] + 0x1e0);
++	prim->tpage = GetTPage(0, 1, ((tile - 1) / 64) * 64 + 0x380, 0); /* MOD: page of tile - 1, as the slot below */
++	prim->clut = GetClut(((tile - 1) / 64) * 16 + 0x120, STD_PORTRAIT_ROW[id] + 0x1e0);
+ 	setRGB0(prim, 0x80 - STD_BRACKET_FADE, 0x80 - STD_BRACKET_FADE, 0x80 - STD_BRACKET_FADE);
+ 	u = ((tile - 1) % 32) * 32 + (STD_BRACKET_SLOTS[id].unk5 & 1) * 16;
+ 	v = ((tile - 1) / 8) * 32 + (STD_BRACKET_SLOTS[id].unk5 / 2) * 16;
+-- 
+2.55.0
+
