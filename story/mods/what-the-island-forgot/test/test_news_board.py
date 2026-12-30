@@ -33,6 +33,12 @@ class NewsBoard(unittest.TestCase):
         self.assertFalse(env['news_hawkmon'])
         self.assertFalse(env['news_kiwimon'])
 
+    def test_reader_runs_whenever_the_base_board_opens(self):
+        # the base opens the board once Shellmon is recruited (flag 78, his first talk, is not needed): the reader must too
+        src = (ROOT / BOARD).read_text()
+        self.assertIn('@lib.on_use(2, when=recruited(Species.Shellmon))', src)
+        self.assertNotIn('when=shellmon_newspaper_started', src)
+
     def test_every_page_and_label_of_the_reader_exists(self):
         src = (ROOT / BOARD).read_text()
         labels = set(re.findall(r'^(pg_\w+):', src, re.M))
