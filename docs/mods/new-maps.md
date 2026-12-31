@@ -14,6 +14,9 @@ Before accepting a screen:
 - [ ] Review reachable zones immediately after collision edits; review walking clips afterwards.
 - [ ] Commit only our art, prompts, data and recipes; retain build and checksum evidence.
 
+For the art side (briefing the image model, time of day, animated pieces, the per-screen
+brief) see [map-art.md](map-art.md).
+
 This is the authoring recipe. [Maps](maps.md) documents the binary formats and
 [tools/maps](../../tools/maps/README.md) defines the cut-out JSON and commands.
 The field draws characters over a pre-rendered background. Foreground sprites,

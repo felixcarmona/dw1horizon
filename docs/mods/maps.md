@@ -6,6 +6,9 @@ SAM foreground masks, exact palette packing, collision review, arrival reachabil
 and original-2-MB acceptance. Use the [story language](story-language.md) for NPCs
 and events, and the [derive recipe](../derive.md) to register build outputs.
 
+The art side of a new map (donor, camera, image prompts, time of day, animated pieces) is in
+[map-art.md](map-art.md).
+
 This page describes the original USA `.MAP` and `.TFS` formats and `tools/dwmap.py`.
 Source locations and addresses refer to the unmodified decompilation unless stated.
 Generated map JSON, MAP, TFS and TIM exports contain player-disc data and belong
