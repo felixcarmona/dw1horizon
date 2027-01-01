@@ -23,8 +23,8 @@
     },
     "zones/file-city/s193-238/script.py": {
       "original_sha256": "0fa1b9ec8a34ae01c6b91f1aa627b027cf5593f1240097dd3e382bca58c47598",
-      "authored_sha256": "152bf6366e82ebdf3082743994da8ee88d4dc94d4b2cf9223cc579f7a72f7589",
-      "reason": "Horizon starter kit after inventory reset"
+      "authored_sha256": "31205b7e5c4f28dfecbcb5f3975064841072d8854a1bd21725190d5daf41d059",
+      "reason": "Horizon starter kit after inventory reset; the new game's start kit tells the engine its stats are set (digimon routine line_refresh), so the starter's first entry in the partner line holds them"
     },
     "zones/gear-savanna/s075-78/script.py": {
       "original_sha256": "fd2c29d871440d617b489fd99c73cd7c200de0436aac6c2af12d7b9a21f2902f",

@@ -172,6 +172,7 @@ def step4():    # section 55
         partner.set(max_mp=700)
         partner.set(hp=700)
         partner.set(mp=700)
+    raw.call_digimon_routine(DigimonRoutine.line_refresh)   # the line's first form (a later rewind) arrived with these stats
     take(Item.LrgRecovery, 99)
     take(Item.SupRecovery, 99)
     take(Item.MediumMP, 99)
