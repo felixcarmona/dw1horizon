@@ -1,4 +1,4 @@
-From e5a8a55e795a0ed13c2d202b3d950781765d20a2 Mon Sep 17 00:00:00 2001
+From 4ed0eb0b9790c1bc051694315f8d0f770c0bb716 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Fri, 1 Jan 2027 21:55:14 +0000
 Subject: [PATCH] Partner rewind: the first form of a line arrives with its
@@ -7,9 +7,9 @@ Subject: [PATCH] Partner rewind: the first form of a line arrives with its
 ---
  include/dw/mod_qol.h |  1 +
  src/dooa/dooa.c      |  2 ++
- src/main/mod_qol.c   | 13 +++++++++++++
+ src/main/mod_qol.c   | 17 +++++++++++++++++
  src/main/partner.c   |  4 ++++
- 4 files changed, 20 insertions(+)
+ 4 files changed, 24 insertions(+)
 
 diff --git a/include/dw/mod_qol.h b/include/dw/mod_qol.h
 index 790c51f..2203bc7 100644
@@ -44,7 +44,7 @@ index 3f41563..6c0d121 100644
  			entity = (Entity *)&PARTNER_ENTITY;
  			seq->entity = entity;
 diff --git a/src/main/mod_qol.c b/src/main/mod_qol.c
-index fa6896b..3e92d0f 100644
+index fa6896b..635d9f4 100644
 --- a/src/main/mod_qol.c
 +++ b/src/main/mod_qol.c
 @@ -481,6 +481,19 @@ void modTraitsRefresh(void)
@@ -67,6 +67,17 @@ index fa6896b..3e92d0f 100644
  /* digimon routines 13 (start 0) and 14 (start 1). 13: p254 = 0 the machine does not remember an earlier form, 1 none
   * left, 2 it can, 3 it can and this egg has not gone back yet; p253 = how many this egg has left (read only on 2 and
   * 3). 14: the rewind's evolution scene starts into the form before (p254 = 1) or, when 13 would refuse, does not (0) */
+@@ -499,6 +512,10 @@ void modPartnerLineQuery(int32_t start)
+ 			l->pending = 1;
+ 			l->count--; /* the current form goes: the one before is entry 0, for EVL_applyEvolution */
+ 			memmove(&l->entry[0], &l->entry[1], (MOD_LINE_MAX - 1) * sizeof(ModLineEntry));
++			if (l->entry[0].hp == 0) { /* a save from before modPartnerLineRefresh: the start kit's stats (File City script 193, section 55) */
++				static const int16_t kit[2][6] = { { 800, 600, 80, 60, 70, 70 }, { 700, 700, 70, 80, 60, 70 } };
++				memcpy(&l->entry[0].hp, kit[l->entry[0].species != 3], sizeof(kit[0]));
++			}
+ 			EVOLUTION_TARGET = l->entry[0].species;
+ 			partnerSetState(13);
+ 		}
 diff --git a/src/main/partner.c b/src/main/partner.c
 index dcc98bb..fa7e07f 100644
 --- a/src/main/partner.c
