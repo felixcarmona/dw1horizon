@@ -1,0 +1,87 @@
+From e5a8a55e795a0ed13c2d202b3d950781765d20a2 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Fri, 1 Jan 2027 21:55:14 +0000
+Subject: [PATCH] Partner rewind: the first form of a line arrives with its
+ starting stats
+
+---
+ include/dw/mod_qol.h |  1 +
+ src/dooa/dooa.c      |  2 ++
+ src/main/mod_qol.c   | 13 +++++++++++++
+ src/main/partner.c   |  4 ++++
+ 4 files changed, 20 insertions(+)
+
+diff --git a/include/dw/mod_qol.h b/include/dw/mod_qol.h
+index 790c51f..2203bc7 100644
+--- a/include/dw/mod_qol.h
++++ b/include/dw/mod_qol.h
+@@ -58,6 +58,7 @@ extern ModPartnerLine MOD_PARTNER_LINE;
+ void modPartnerLineRecord(uint8_t *rec, int32_t load);
+ void modPartnerLinePush(int32_t oldType);
+ void modPartnerRewriteKeep(void); /* routine 22 */
++void modPartnerLineRefresh(void); /* routine 23, and the egg's hatch */
+ #define modPartnerLineStart() modPartnerLinePush(-1) /* a new egg */
+ void modPartnerLineQuery(int32_t start);
+ 
+diff --git a/src/dooa/dooa.c b/src/dooa/dooa.c
+index 3f41563..6c0d121 100644
+--- a/src/dooa/dooa.c
++++ b/src/dooa/dooa.c
+@@ -18,6 +18,7 @@
+ #include <dw/main.h>
+ #include <dw/math.h>
+ #include <dw/model.h>
++#include <dw/mod_qol.h>
+ #include <dw/params.h>
+ #include <dw/partner.h>
+ #include <dw/rng.h>
+@@ -1145,6 +1146,7 @@ void DOOA_tickRebirth(int32_t instanceId)
+ 			DOOA_keepDeparted(); /* MOD (departed partner): while it still is the one that died */
+ 			reincarnatePartner((int32_t)ENTITY_TABLE[1], &PARTNER_ENTITY.digimonEntity.stats, &PARTNER_PARA, eggBabyType(seq->eggSlot));
+ 			eggHatchStats(eggBabyType(seq->eggSlot));
++			modPartnerLineRefresh(); /* MOD (partner rewind): the egg's first form arrived with these stats */
+ 			waitForSoundBufferLoading(3);
+ 			entity = (Entity *)&PARTNER_ENTITY;
+ 			seq->entity = entity;
+diff --git a/src/main/mod_qol.c b/src/main/mod_qol.c
+index fa6896b..3e92d0f 100644
+--- a/src/main/mod_qol.c
++++ b/src/main/mod_qol.c
+@@ -481,6 +481,19 @@ void modTraitsRefresh(void)
+ 	MOD_TRAITS = m & ~1;
+ }
+ 
++/* A new egg's line starts (modPartnerLineStart) before its starting stats are set: a new game's start kit sets them in
++ * the opening script (digimon routine 23 calls this once it has), a rebirth egg's hatch sets them right after the
++ * rebirth (dooa.c). Until then the only entry holds zeros, and a rewind back to it gave a partner with no HP and no
++ * stats. Only a line of one form (the egg still is the form it started as) is written again */
++void modPartnerLineRefresh(void)
++{
++	ModPartnerLine *l = &MOD_PARTNER_LINE;
++
++	if (l->count == 1 && l->entry[0].species == PARTNER_ENTITY.digimonEntity.entity.type) {
++		modPartnerLineFill(&l->entry[0]);
++	}
++}
++
+ /* digimon routines 13 (start 0) and 14 (start 1). 13: p254 = 0 the machine does not remember an earlier form, 1 none
+  * left, 2 it can, 3 it can and this egg has not gone back yet; p253 = how many this egg has left (read only on 2 and
+  * 3). 14: the rewind's evolution scene starts into the form before (p254 = 1) or, when 13 would refuse, does not (0) */
+diff --git a/src/main/partner.c b/src/main/partner.c
+index dcc98bb..fa7e07f 100644
+--- a/src/main/partner.c
++++ b/src/main/partner.c
+@@ -1436,6 +1436,10 @@ uint8_t routine;
+ 		loadDynamicLibrary(DUEL_REL, 0, 0, 0, 0);
+ 		DUEL_start();
+ 		break;
++	case 23: /* MOD (partner rewind): the start kit's stats are set; the line's first form arrived with them (mod_qol.c) */
++		modPartnerLineRefresh();
++		SOME_SCRIPT_SYNC_BIT = 1; /* as routine 13: no scene follows */
++		break;
+ 	default:
+ 		break;
+ 	}
+-- 
+2.55.0
+
