@@ -7,7 +7,7 @@ patterns (screen 313, same floor, our second picture). Our art (art/infinity-eng
 Nano Banana Pro with MGEN10's camera: eye 11270 from the look-at point, 51 degrees down, projection 927, 768x640) and
 our map data (infinity-engine-data.json, made by author/infinity-engine-layout.py: the floor segmented from the art,
 the consoles blocked, the exits); the structure of the map (tile layout, lights; no TIMs) is MGEN10's, read from the
-player's own disc at build time, with the camera set here. Exit 0 (south band) → 254, exit 1 (the passage at the back
+player's own disc at build time, with the camera set here. Exit 0 (south band) → 254 exit 1 (the west door, the one the way in leaves by), exit 1 (the passage at the back
 left) → 222 exit 0; the scripts of 254 and 247 (Devimon's shortcut) that today jump straight to 222 are story work.
 
     python3 infinity-engine.py OUT_DIR        writes OUT_DIR/INFE01.MAP, INFE01.TFS and, if the dark picture exists, INFE02.MAP, INFE02.TFS
