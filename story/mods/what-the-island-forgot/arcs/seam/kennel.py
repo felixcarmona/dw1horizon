@@ -27,6 +27,14 @@ def the_named_hunter():
         return                    # a lost battle wakes the tamer in Jijimon's house: the hunter waits here still
     say("I am not allowed a single mistake... and now...")
     hunter_beaten.set()
+    # The hunter's own drop (S.Off.disk, 30 %) is given here and not left on the floor: the screen reloads right below, and
+    # a reload clears every item lying on the ground. Its species drop chance is 0 for that reason.
+    if random.chance(30):
+        give(Item.SOffDisk)
+        if engine.item_did_not_fit:
+            narrator.say("The hunter dropped an {item Item.SOffDisk}, but your bag is full.")
+        else:
+            narrator.say("Received the {item Item.SOffDisk}.")
     sound(8, 13)
     wait(1000)
     leave()                       # (walk_away after its battle never ended: the scene hung there, twice)

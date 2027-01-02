@@ -12,7 +12,7 @@
   "techniques": ["Pulse Laser", "Power Crane", "DG Dimension", "All Range Beam", "Delete Program", "Reverse Prog",
                  "Meltdown", "Inifinity Burn", "Prominence Beam", "Magma Bomb", "Megaton Punch",
                  "Counter", "Dynamite Kick (44)", "Deadly Bomb"],
-  "drop": {"item": "S.Off.disk", "percent": 30},
+  "drop": {"item": "S.Off.disk", "percent": 0},
   "effects_like": 41,
   "own_effect": {"technique": "Deadly Bomb", "chunk": 129},
   "model": {
