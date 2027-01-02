@@ -14,8 +14,9 @@ triceramon = region.npc(Species.Triceramon, at=(-600, 800), hp=3100, mp=2800, of
 
 # Nobody else stands on the screen while Triceramon waits (the Council's rule for every Horizon recruit): the map places Saberdramon
 # unconditionally and its talk is a scripted fight, not an ordinary wild, so it leaves as the screen opens (like 162's Guardromon).
-# It is back once Triceramon has joined, except on Triceramon's challenge day.
-@region.on_enter(when=not recruited(Species.Triceramon) or new_challenger == CH_TRICERAMON)
+# It stays until Meteormon (86) is beaten, since its talk is the hint to the hidden way there ("next to the bone tunnel") and
+# Triceramon only says he looks for rocks before that. It is back once Triceramon has joined, except on his challenge day.
+@region.on_enter(when=(not recruited(Species.Triceramon) and meteormon_checked) or new_challenger == CH_TRICERAMON)
 def saberdramon_away():
     saberdramon.leave()
 
